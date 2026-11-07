@@ -7,6 +7,7 @@ struct AppearanceSettingsView: View {
     @AppStorage("panelCompact") private var compact = true
     @AppStorage("panelSectionTitles") private var sectionTitles = true
     @AppStorage("chartFill") private var chartFill = true
+    @AppStorage("indicatorColorMode") private var indicatorColorMode: IndicatorColorMode = .thresholds
     @AppStorage("ramShowSwap") private var showSwap = true
     @AppStorage("ramShowMemoryPressure") private var showMemoryPressure = true
     @AppStorage("ramRepeatIndicatorValues") private var repeatIndicatorValues = true
@@ -79,6 +80,19 @@ struct AppearanceSettingsView: View {
                         .help("panel_reset")
                 }
             } else if tab == 1 {
+                Section {
+                    Picker("indicator_color_mode", selection: $indicatorColorMode) {
+                        Text("indicator_color_mode_thresholds").tag(IndicatorColorMode.thresholds)
+                        Text("indicator_color_mode_accent").tag(IndicatorColorMode.accent)
+                    }
+                    .pickerStyle(.menu)
+                    .help("indicator_color_mode_help")
+                    Button { indicatorColorMode = .thresholds } label: {
+                        Image(systemName: "arrow.counterclockwise")
+                    }
+                    .help("panel_reset")
+                    .accessibilityLabel(Text("panel_reset"))
+                }
                 Section("usage_colors") {
                     ColorPicker("usage_normal", selection: palette.binding(for: .normal), supportsOpacity: false)
                     ColorPicker("threshold_warning", selection: palette.binding(for: .warning), supportsOpacity: false)

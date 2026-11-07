@@ -24,6 +24,38 @@
         }
       }
     },
+    "indicator_color_mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Anzeigefarben" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Indicator colors" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Цвета индикаторов" } }
+      }
+    },
+    "indicator_color_mode_thresholds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Nach Schwellenwerten" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "By thresholds" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "По порогам" } }
+      }
+    },
+    "indicator_color_mode_accent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Einfarbig" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Single color" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Одним цветом" } }
+      }
+    },
+    "indicator_color_mode_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Verwendet die Akzentfarbe oder die Auslastungspalette entsprechend den Schwellenwerten. Gilt für die kreisförmigen CPU-, RAM- und GPU-Anzeigen." } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use the accent color or the usage palette according to thresholds. Applies to circular CPU, RAM and GPU indicators." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Использует цвет акцента или палитру нагрузки в зависимости от порогов. Применяется к круглым индикаторам CPU, RAM и GPU." } }
+      }
+    },
     "appearance_colors" : {
       "extractionState" : "manual",
       "localizations" : {

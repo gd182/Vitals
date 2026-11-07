@@ -30,6 +30,20 @@ private struct RAMDetailRepetitionProbe {
 }
 
 @MainActor
+private struct IndicatorColorModeProbe {
+    @AppStorage private var mode: IndicatorColorMode
+
+    init(defaults: UserDefaults) {
+        _mode = AppStorage(wrappedValue: .thresholds, "indicatorColorMode", store: defaults)
+    }
+
+    var value: IndicatorColorMode {
+        get { mode }
+        nonmutating set { mode = newValue }
+    }
+}
+
+@MainActor
 private struct ProcessRowsPreferencesProbe {
     @AppStorage private var storedRows: Int
 
@@ -75,8 +89,34 @@ struct SettingsPreferencesTests {
         assert(layout.order == ["a", "b", "d"] && layout.isVisible(id: "b"))
         testRAMIndicatorStyle()
         testRAMDetailRepetition()
+        testIndicatorColorMode()
         testProcessRows()
         print("Menu-bar preferences and accessibility fallback checks passed")
+    }
+
+    @MainActor private static func testIndicatorColorMode() {
+        let suite = "VitalsIndicatorColorModeTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        assert(IndicatorColorModeProbe(defaults: defaults).value == .thresholds)
+        defaults.set(0x123456, forKey: "usageColorWarning")
+        defaults.set(65, forKey: "warningThreshold")
+        let writer = IndicatorColorModeProbe(defaults: defaults)
+        for mode in IndicatorColorMode.allCases {
+            writer.value = mode
+            let reopened = IndicatorColorModeProbe(defaults: UserDefaults(suiteName: suite)!)
+            assert(reopened.value == mode)
+            assert(defaults.integer(forKey: "usageColorWarning") == 0x123456)
+            assert(defaults.integer(forKey: "warningThreshold") == 65)
+        }
+        for invalid: Any in ["future-mode", "", 42] {
+            defaults.set(invalid, forKey: "indicatorColorMode")
+            assert(IndicatorColorModeProbe(defaults: defaults).value == .thresholds)
+        }
+        writer.value = .thresholds
+        assert(defaults.string(forKey: "indicatorColorMode") == "thresholds")
+        assert(defaults.integer(forKey: "usageColorWarning") == 0x123456)
+        print("Indicator color mode defaults, persistence, unknown values and palette independence passed")
     }
 
     @MainActor private static func testRAMDetailRepetition() {

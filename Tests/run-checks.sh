@@ -81,6 +81,7 @@ xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
     Tests/ChartColorTests.swift Vitals/Models/UsageColorScale.swift Vitals/Models/UsagePalette.swift \
+    Vitals/Models/IndicatorColorMode.swift \
     Vitals/Utils/CircularBuffer.swift Vitals/Utils/HistoryData.swift \
     Vitals/Views/Components/GradientLineView.swift Vitals/Views/Components/CircularIndicator.swift \
     -o "$check_dir/color-tests"
@@ -89,6 +90,7 @@ xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache"
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
     Tests/SettingsPreferencesTests.swift Vitals/Models/MenuBarPreferences.swift Vitals/Models/DashboardConfig.swift \
     Vitals/Models/RAMIndicatorStyle.swift Vitals/Models/ProcessListLayout.swift \
+    Vitals/Models/IndicatorColorMode.swift \
     -o "$check_dir/settings-tests"
 "$check_dir/settings-tests"
 

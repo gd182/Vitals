@@ -54,6 +54,112 @@ private struct RAMDetailsLayoutProbeView: View {
 
 @main
 struct PopoverSmokeTests {
+    @MainActor static func indicatorColorSteps() -> [(Double, @MainActor () -> Void)] {
+        let suite = "VitalsSmoke.IndicatorColors.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 500),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        var savedArguments: [String: Any] = [:]
+        var steps: [(Double, @MainActor () -> Void)] = [(0.1, {
+            savedArguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+            var arguments = savedArguments
+            for key in ["indicatorColorMode", "usageColorNormal", "usageColorWarning", "usageColorCritical",
+                        "warningThreshold", "criticalThreshold", "panelCompact"] {
+                arguments.removeValue(forKey: key)
+            }
+            UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+            defaults.set(true, forKey: "panelCompact")
+            defaults.set(0x00FF00, forKey: "usageColorNormal")
+            defaults.set(0xFFFF00, forKey: "usageColorWarning")
+            defaults.set(0xFF0000, forKey: "usageColorCritical")
+            defaults.set(50, forKey: "warningThreshold")
+            defaults.set(80, forKey: "criticalThreshold")
+            let accent = Color(red: 0.8, green: 0, blue: 1)
+            func pixels(_ bitmap: NSBitmapImageRep, near rgb: Int) -> Int {
+                assert(bitmap.bitsPerSample == 8 && bitmap.samplesPerPixel >= 3)
+                let red = Double((rgb >> 16) & 255) / 255
+                let green = Double((rgb >> 8) & 255) / 255
+                let blue = Double(rgb & 255) / 255
+                var count = 0
+                var channels = [Int](repeating: 0, count: bitmap.samplesPerPixel)
+                for y in 0..<bitmap.pixelsHigh {
+                    for x in 0..<bitmap.pixelsWide {
+                        // Inspect the encoded sRGB samples without NSColor's calibrated-space conversion.
+                        bitmap.getPixel(&channels, atX: x, y: y)
+                        if abs(Double(channels[0]) / 255 - red) < 0.08
+                            && abs(Double(channels[1]) / 255 - green) < 0.08
+                            && abs(Double(channels[2]) / 255 - blue) < 0.08 { count += 1 }
+                    }
+                }
+                return count
+            }
+            for mode in ["thresholds", "accent", "unknown-mode"] {
+                defaults.set(mode, forKey: "indicatorColorMode")
+                for theme in [ColorScheme.light, .dark] {
+                    let samples: [(Double?, Int)] = [(20, 0x00FF00), (65, 0xFFFF00), (95, 0xFF0000),
+                                                     (nil, 0), (.nan, 0), (.infinity, 0)]
+                    for (value, thresholdColor) in samples {
+                        let content = CircularIndicator(value: value, text: value?.isFinite == true ? "65%" : "N/A", label: "CPU")
+                            .frame(width: 80, height: 90)
+                            .background(theme == .dark ? Color.black : .white)
+                            .defaultAppStorage(defaults)
+                            .accentColor(accent)
+                            .environment(\.colorScheme, theme)
+                        let renderer = ImageRenderer(content: content)
+                        renderer.scale = 2
+                        let image = renderer.nsImage!
+                        let rendered = NSBitmapImageRep(data: image.tiffRepresentation!)!
+                        // Normalize ImageRenderer's floating-point TIFF before inspecting display pixels.
+                        let png = rendered.representation(using: .png, properties: [:])!
+                        let bitmap = NSBitmapImageRep(data: png)!
+                        let accentPixels = pixels(bitmap, near: 0xCC00FF)
+                        if value?.isFinite != true {
+                            assert(accentPixels == 0 && pixels(bitmap, near: 0x00FF00) == 0
+                                   && pixels(bitmap, near: 0xFFFF00) == 0 && pixels(bitmap, near: 0xFF0000) == 0,
+                                   "Unavailable and invalid readings must remain neutral in either mode")
+                        } else if mode == "accent" {
+                            assert(accentPixels > 30, "Single-color mode must render the environment accent color")
+                        } else {
+                            if pixels(bitmap, near: thresholdColor) <= 30 || accentPixels != 0 {
+                                try! bitmap.representation(using: .png, properties: [:])!.write(to:
+                                    URL(fileURLWithPath: "/private/tmp/vitals-indicator-color-probe.png"))
+                            }
+                            assert(pixels(bitmap, near: thresholdColor) > 30 && accentPixels == 0,
+                                   "Palette mismatch: mode=\(mode), value=\(String(describing: value)), theme=\(theme), green=\(pixels(bitmap, near: 0x00FF00)), yellow=\(pixels(bitmap, near: 0xFFFF00)), red=\(pixels(bitmap, near: 0xFF0000)), accent=\(accentPixels)")
+                        }
+                    }
+                }
+            }
+            defaults.set("accent", forKey: "indicatorColorMode")
+            print("Indicator accent/threshold pixels and unavailable states passed in both themes")
+        })]
+        for language in ["en", "ru", "de"] {
+            for theme in [ColorScheme.light, .dark] {
+                steps.append((0.1, {
+                    window.contentViewController = NSHostingController(rootView:
+                        AppearanceSettingsView(initialTab: 1)
+                            .defaultAppStorage(defaults)
+                            .environment(\.locale, Locale(identifier: language))
+                            .preferredColorScheme(theme)
+                    )
+                    window.setContentSize(NSSize(width: 520, height: 500))
+                    window.center()
+                    window.makeKeyAndOrderFront(nil)
+                }))
+                steps.append((0.2, {
+                    snapshot(window, name: "indicator-color-setting-\(language)-\(theme == .dark ? "dark" : "light")")
+                }))
+            }
+        }
+        steps.append((0.1, {
+            window.close()
+            defaults.removePersistentDomain(forName: suite)
+            UserDefaults.standard.setVolatileDomain(savedArguments, forName: UserDefaults.argumentDomain)
+        }))
+        return steps
+    }
+
     @MainActor static func ramDetailsLayoutSteps() -> [(Double, @MainActor () -> Void)] {
         let suite = "VitalsSmoke.RAMDetails.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
@@ -684,6 +790,11 @@ struct PopoverSmokeTests {
 
     @MainActor static func main() {
         let app = NSApplication.shared
+        if CommandLine.arguments.contains("--indicator-colors-only") {
+            schedule(indicatorColorSteps())
+            app.run()
+            return
+        }
         if CommandLine.arguments.contains("--ram-details-only") {
             schedule(ramDetailsLayoutSteps())
             app.run()
@@ -1115,6 +1226,7 @@ struct PopoverSmokeTests {
         steps.append(contentsOf: releaseNotesWindowSteps(for: delegate))
         steps.append(contentsOf: releaseNotesSteps())
         steps.append(contentsOf: ramDetailsLayoutSteps())
+        steps.append(contentsOf: indicatorColorSteps())
         schedule(steps)
         app.run()
     }

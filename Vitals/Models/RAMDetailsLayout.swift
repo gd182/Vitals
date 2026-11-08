@@ -7,7 +7,7 @@
 
 nonisolated enum RAMDetailsLayout {
     static func showsUsedAndTotal(
-        indicatorStyle: RAMIndicatorStyle,
+        indicatorStyle: IndicatorStyle,
         indicatorsVisible: Bool,
         repeatIndicatorValues: Bool
     ) -> Bool {

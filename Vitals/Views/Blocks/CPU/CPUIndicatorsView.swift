@@ -10,19 +10,22 @@ import SwiftUI
 struct CPUIndicatorsView: View {
     @EnvironmentObject var vm: SystemViewModel
     @AppStorage("panelCompact") private var compact = true
+    @AppStorage("cpuIndicatorStyle") private var indicatorStyle: IndicatorStyle = .ring
     
     var body: some View {
         HStack {
-            CircularIndicator(
+            MetricIndicator(
+                style: indicatorStyle,
                 value: vm.cpuTemperature.map(Double.init),
                 text: vm.cpuTemperature.map { String(format: "%.0fC", $0) } ?? "N/A",
-                label: "cpu_temperature"
+                label: "cpu_temperature", metric: .cpuTemperature
             )
             .frame(maxWidth: .infinity)
-            CircularIndicator(
+            MetricIndicator(
+                style: indicatorStyle,
                 value: Double(vm.cpuUsage),
                 text: String(format: "%.0f%%", vm.cpuUsage),
-                label: "CPU"
+                label: "CPU", metric: .cpuUsage
             )
             .frame(maxWidth: .infinity)
         }

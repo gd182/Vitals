@@ -54,6 +54,483 @@ private struct RAMDetailsLayoutProbeView: View {
 
 @main
 struct PopoverSmokeTests {
+    @MainActor static func blockSettingsSteps() -> [(Double, @MainActor () -> Void)] {
+        let suite = "VitalsSmoke.BlockSettings.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        let vm = SystemViewModel(defaults: defaults)
+        let checker = UpdateChecker(currentVersion: "0.1.0", fetchReleases: { [] })
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 200),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        var savedArguments: [String: Any] = [:]
+        var visibleWindows = Set<Int>()
+        var settingsWindow: NSWindow?
+        @MainActor func clickFromTop(x: CGFloat, y: CGFloat) {
+            let view = window.contentView!
+            click(NSPoint(x: x, y: view.isFlipped ? view.bounds.minY + y : view.bounds.maxY - y), in: view)
+        }
+        var steps: [(Double, @MainActor () -> Void)] = [(0.1, {
+            savedArguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+            UserDefaults.standard.setVolatileDomain(savedArguments.filter {
+                !["panelWidth", "panelCompact", "panelSectionTitles", "cpuIndicatorStyle", "ramIndicatorStyle",
+                  "gpuIndicatorStyle", "indicatorColorMode", "syncIndicatorColors"].contains($0.key)
+            }, forName: UserDefaults.argumentDomain)
+            defaults.set(360, forKey: "panelWidth")
+            defaults.set(true, forKey: "panelCompact")
+        })]
+        let modules: [(String, [DashboardBlock])] = [("CPU", CPUView().blocks), ("RAM", RAMView().blocks), ("GPU", GPUView().blocks)]
+        for (module, blocks) in modules {
+            let cases = blocks.filter(\.hasSettings).flatMap { block in
+                block.id.hasSuffix("indicators") ? [(block, false), (block, true)] : [(block, false)]
+            }
+            for (block, independent) in cases {
+                let isIndicator = block.id.hasSuffix("indicators")
+                steps.append((0.1, {
+                    defaults.set("value", forKey: "cpuIndicatorStyle")
+                    defaults.set("value", forKey: "ramIndicatorStyle")
+                    defaults.set("value", forKey: "gpuIndicatorStyle")
+                    defaults.set("accent", forKey: "indicatorColorMode")
+                    defaults.set(!independent, forKey: "syncIndicatorColors")
+                    for metric in IndicatorMetric.allCases {
+                        defaults.set("accent", forKey: "\(metric.namespace).colorMode")
+                    }
+                    let config = DashboardConfig(namespace: module, defaults: defaults)
+                    config.reconcile(ids: [block.id])
+                    window.contentViewController = NSHostingController(rootView:
+                        DashboardView(blocks: [block], config: config)
+                            .environmentObject(vm).environmentObject(checker)
+                            .defaultAppStorage(defaults)
+                            .environment(\.locale, Locale(identifier: "ru"))
+                    )
+                    window.setContentSize(NSSize(width: 360, height: 200))
+                    window.center()
+                    window.makeKeyAndOrderFront(nil)
+                }))
+                steps.append((0.2, {
+                    window.setContentSize(window.contentViewController!.view.fittingSize)
+                    visibleWindows = Set(NSApp.windows.filter(\.isVisible).map(\.windowNumber))
+                    clickFromTop(x: 340, y: 50)
+                }))
+                steps.append((0.2, {
+                    assert(!NSApp.windows.contains { $0.isVisible && !visibleWindows.contains($0.windowNumber) },
+                           "Block settings must be absent outside customization mode")
+                    clickFromTop(x: 320, y: 18)
+                }))
+                steps.append((0.2, {
+                    window.setContentSize(window.contentViewController!.view.fittingSize)
+                    snapshot(window, name: "block-edit-\(block.id)")
+                    clickFromTop(x: 340, y: 50)
+                }))
+                steps.append((0.3, {
+                    settingsWindow = NSApp.windows.first { $0.isVisible && !visibleWindows.contains($0.windowNumber) }
+                    assert(settingsWindow != nil, "Customization gear must open settings for \(block.id)")
+                    snapshot(settingsWindow!, name: "block-settings-\(block.id)\(independent ? "-independent" : "")")
+                    if isIndicator {
+                        let view = settingsWindow!.contentView!
+                        // Include the native popover's inset around the 320-point settings content.
+                        click(NSPoint(x: 52, y: view.isFlipped ? view.bounds.maxY - 40 : view.bounds.minY + 40), in: view)
+                    }
+                }))
+                steps.append((0.2, {
+                    if isIndicator {
+                        assert(defaults.string(forKey: "\(module.lowercased())IndicatorStyle") == "ring",
+                               "Local indicator reset must update the same preferences as general settings")
+                        for other in ["CPU", "RAM", "GPU"] where other != module {
+                            assert(defaults.string(forKey: "\(other.lowercased())IndicatorStyle") == "value")
+                        }
+                        if independent {
+                            for metric in IndicatorMetric.allCases {
+                                let belongsToModule = metric.namespace.hasPrefix("indicator_\(module.lowercased())")
+                                assert(defaults.string(forKey: "\(metric.namespace).colorMode") == (belongsToModule ? "thresholds" : "accent"))
+                            }
+                        }
+                    }
+                    settingsWindow?.close()
+                    settingsWindow = nil
+                    clickFromTop(x: 320, y: 18)
+                }))
+                steps.append((0.2, {
+                    window.close()
+                }))
+            }
+        }
+        steps.append((0.1, {
+            defaults.removePersistentDomain(forName: suite)
+            UserDefaults.standard.setVolatileDomain(savedArguments, forName: UserDefaults.argumentDomain)
+            print("CPU/RAM/GPU indicator and chart settings open only in customization; local indicator resets share preferences")
+        }))
+        return steps
+    }
+
+    @MainActor static func appearanceControlsSteps() -> [(Double, @MainActor () -> Void)] {
+        let suite = "VitalsSmoke.AppearanceControls.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 100),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        var savedArguments: [String: Any] = [:]
+        var selectedColor = Color.red
+        var activeWell: AnchoredColorWell?
+        var steps: [(Double, @MainActor () -> Void)] = [(0.1, {
+            savedArguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+            UserDefaults.standard.setVolatileDomain(savedArguments.filter {
+                !$0.key.hasPrefix("chart_scale_probe.") && !$0.key.hasPrefix("indicator_")
+                    && !["panelCompact", "syncIndicatorColors", "indicatorColorMode", "usageColorNormal"].contains($0.key)
+            }, forName: UserDefaults.argumentDomain)
+            defaults.set(false, forKey: "panelCompact")
+            defaults.set(80, forKey: "chart_scale_probe.height")
+            for compact in [true, false] {
+                defaults.set(compact, forKey: "panelCompact")
+                for scale in [true, false] {
+                    for grid in [true, false] {
+                        defaults.set(scale, forKey: "chart_scale_probe.showScale")
+                        defaults.set(grid, forKey: "chart_scale_probe.showGrid")
+                        for width: CGFloat in [300, 360, 420] {
+                            let view = NSHostingView(rootView:
+                                HistoryChartView(segments: [], namespace: "chart_scale_probe")
+                                    .frame(width: width).defaultAppStorage(defaults)
+                            )
+                            let size = view.fittingSize
+                            assert(abs(size.width - width) < 1 && size.height == (compact ? 48 : 80))
+                        }
+                    }
+                }
+            }
+            defaults.set(false, forKey: "panelCompact")
+            defaults.set(true, forKey: "chart_scale_probe.showScale")
+        })]
+        for grid in [true, false] {
+            steps.append((0.1, {
+                defaults.set(grid, forKey: "chart_scale_probe.showGrid")
+                window.contentViewController = NSHostingController(rootView:
+                    HistoryChartView(segments: [], namespace: "chart_scale_probe")
+                        .padding(10).frame(width: 360, height: 100).background(Color.black)
+                        .preferredColorScheme(.dark).defaultAppStorage(defaults)
+                )
+                window.setContentSize(NSSize(width: 360, height: 100))
+                window.makeKeyAndOrderFront(nil)
+            }))
+            steps.append((0.2, {
+                let view = window.contentView!
+                let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+                view.cacheDisplay(in: view.bounds, to: bitmap)
+                var visiblePixels = 0
+                for x in (bitmap.pixelsWide / 2)..<(bitmap.pixelsWide - 25) {
+                    for y in 0..<bitmap.pixelsHigh {
+                        if let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB),
+                           color.redComponent > 0.015 { visiblePixels += 1 }
+                    }
+                }
+                assert(grid ? visiblePixels > 20 : visiblePixels == 0,
+                       "Grid must render across the plot and disappear when disabled")
+                snapshot(window, name: "chart-grid-\(grid)")
+            }))
+        }
+        steps.append((0.1, {
+            defaults.set(false, forKey: "syncIndicatorColors")
+            defaults.set("accent", forKey: "indicator_cpuTemperature.colorMode")
+            defaults.set("thresholds", forKey: "indicator_cpuUsage.colorMode")
+            defaults.set(0x00FF00, forKey: "usageColorNormal")
+            window.contentViewController = NSHostingController(rootView:
+                HStack(spacing: 40) {
+                    CircularIndicator(value: 20, text: "20%", label: "cpu_temperature", metric: .cpuTemperature)
+                    CircularIndicator(value: 20, text: "20%", label: "CPU", metric: .cpuUsage)
+                }
+                .padding(10).frame(width: 360, height: 100).background(Color.black)
+                .preferredColorScheme(.dark).defaultAppStorage(defaults)
+                .accentColor(Color(red: 0.8, green: 0, blue: 1))
+            )
+            window.setContentSize(NSSize(width: 360, height: 100))
+        }))
+        for (index, synchronized) in [false, true, false].enumerated() {
+            steps.append((0.2, {
+                defaults.set("accent", forKey: "indicatorColorMode")
+                UsageColorPreferences(group: .indicators, namespace: IndicatorMetric.cpuTemperature.namespace,
+                                      store: defaults).synchronizationBinding.wrappedValue = synchronized
+            }))
+            steps.append((0.2, {
+                let view = window.contentView!
+                let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+                view.cacheDisplay(in: view.bounds, to: bitmap)
+                var green = 0, magenta = 0
+                for x in 0..<bitmap.pixelsWide {
+                    for y in 0..<bitmap.pixelsHigh {
+                        guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB) else { continue }
+                        if color.greenComponent > color.redComponent + 0.3 && color.greenComponent > color.blueComponent + 0.3 {
+                            green += 1
+                        }
+                        if color.redComponent > color.greenComponent + 0.3 && color.blueComponent > color.greenComponent + 0.3 {
+                            magenta += 1
+                        }
+                    }
+                }
+                assert(magenta > 30 && (index == 0 ? green > 30 : green == 0),
+                       "Already open indicators must keep their displayed colors when sync is disabled")
+            }))
+        }
+        steps.append((0.1, {
+            window.contentViewController = NSHostingController(rootView:
+                AnchoredColorPicker("usage_normal", selection: Binding(
+                    get: { selectedColor }, set: { selectedColor = $0 }
+                )).padding(20).frame(width: 320).background(Color(nsColor: .windowBackgroundColor))
+            )
+            window.setContentSize(NSSize(width: 320, height: 80))
+            window.center()
+            window.makeKeyAndOrderFront(nil)
+        }))
+        steps.append((0.2, {
+            @MainActor func findWell(_ view: NSView) -> AnchoredColorWell? {
+                if let well = view as? AnchoredColorWell { return well }
+                return view.subviews.lazy.compactMap { findWell($0) }.first
+            }
+            let well = findWell(window.contentView!)!
+            activeWell = well
+            click(NSPoint(x: well.bounds.midX, y: well.bounds.midY), in: well)
+        }))
+        steps.append((0.3, {
+            let well = activeWell!
+            let panel = NSColorPanel.shared
+            assert(panel.isVisible && well.isActive && !panel.showsAlpha)
+            let anchor = window.convertToScreen(well.convert(well.bounds, to: nil))
+            let expected = ColorPanelPlacement.origin(anchor: anchor, panel: panel.frame.size,
+                                                       visible: window.screen!.visibleFrame)
+            assert(abs(panel.frame.minX - expected.x) < 2 && abs(panel.frame.minY - expected.y) < 2)
+            well.color = .blue
+            well.sendAction(well.action, to: well.target)
+            assert(UsagePalette.encode(selectedColor) == 0x0000FF)
+            click(NSPoint(x: well.bounds.midX, y: well.bounds.midY), in: well)
+        }))
+        steps.append((0.2, {
+            let well = activeWell!
+            assert(!NSColorPanel.shared.isVisible && !well.isActive,
+                   "A second click on the active color well must hide the palette")
+            click(NSPoint(x: well.bounds.midX, y: well.bounds.midY), in: well)
+        }))
+        steps.append((0.2, {
+            let well = activeWell!
+            assert(NSColorPanel.shared.isVisible && well.isActive && !NSColorPanel.shared.showsAlpha,
+                   "Reopening the palette must not reintroduce alpha controls")
+            well.performClick(nil)
+            assert(!NSColorPanel.shared.isVisible && !well.isActive)
+            NSColorPanel.shared.close()
+            window.close()
+            defaults.removePersistentDomain(forName: suite)
+            UserDefaults.standard.setVolatileDomain(savedArguments, forName: UserDefaults.argumentDomain)
+            print("Chart scale/grid geometry, grid visibility and anchored native color picker passed")
+        }))
+        return steps
+    }
+
+    @MainActor static func chartColorSteps() -> [(Double, @MainActor () -> Void)] {
+        let suite = "VitalsSmoke.ChartColors.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        let namespace = "chart_CPU"
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 100),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        var arguments: [String: Any] = [:]
+        var history = HistoryData()
+        for value: Float? in [20, 65, 95, nil, nil, 95, 65, 20] { history.append(value) }
+        let segments = history.segments(warning: 50, critical: 80)
+        var steps: [(Double, @MainActor () -> Void)] = [(0.1, {
+            arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+            let keys = ["panelCompact", "chartFill", "warningThreshold", "criticalThreshold",
+                        "usageColorNormal", "usageColorWarning", "usageColorCritical"]
+            UserDefaults.standard.setVolatileDomain(arguments.filter {
+                !keys.contains($0.key) && !$0.key.hasPrefix("chart_CPU.")
+            }, forName: UserDefaults.argumentDomain)
+            defaults.set(false, forKey: "panelCompact")
+            defaults.set(80, forKey: "\(namespace).height")
+            defaults.set(3, forKey: "\(namespace).lineWidth")
+            defaults.set(0, forKey: "\(namespace).transitionWidth")
+            defaults.set(0x00FF00, forKey: "usageColorNormal")
+            defaults.set(0xFFFF00, forKey: "usageColorWarning")
+            defaults.set(0xFF0000, forKey: "usageColorCritical")
+        })]
+        for mode in ["thresholds", "accent", "unknown-mode"] {
+            for theme in [ColorScheme.light, .dark] {
+                for fill in [false, true] {
+                    steps.append((0.1, {
+                        defaults.set(mode, forKey: "\(namespace).colorMode")
+                        defaults.set(fill, forKey: "chartFill")
+                        window.contentViewController = NSHostingController(rootView:
+                            GradientLineView(segments: segments, namespace: namespace)
+                                .padding(10).frame(width: 360, height: 100)
+                                .background(theme == .dark ? Color.black : .white)
+                                .defaultAppStorage(defaults)
+                                .accentColor(Color(red: 0.8, green: 0, blue: 1))
+                                .preferredColorScheme(theme)
+                        )
+                        window.setContentSize(NSSize(width: 360, height: 100))
+                        window.makeKeyAndOrderFront(nil)
+                    }))
+                    steps.append((0.2, {
+                        let view = window.contentView!
+                        view.displayIfNeeded()
+                        let cached = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+                        view.cacheDisplay(in: view.bounds, to: cached)
+                        let bitmap = NSBitmapImageRep(data: cached.representation(using: .png, properties: [:])!)!
+                        var counts = [0, 0, 0, 0]
+                        var gapPixels = 0
+                        let targets = [[0, 255, 0], [255, 255, 0], [255, 0, 0], [204, 0, 255]]
+                        var channels = [Int](repeating: 0, count: bitmap.samplesPerPixel)
+                        for x in 0..<bitmap.pixelsWide {
+                            for y in 0..<bitmap.pixelsHigh {
+                                bitmap.getPixel(&channels, atX: x, y: y)
+                                if (0.4...0.6).contains(Double(x) / Double(bitmap.pixelsWide)),
+                                   channels[0...2].max()! - channels[0...2].min()! > 20 {
+                                    gapPixels += 1
+                                }
+                                for (index, target) in targets.enumerated() {
+                                    if (0..<3).allSatisfy({ abs(channels[$0] - target[$0]) < 20 }) {
+                                        counts[index] += 1
+                                    }
+                                }
+                            }
+                        }
+                        if mode == "accent" {
+                            assert(counts[3] > 20 && counts[0...2].allSatisfy { $0 == 0 },
+                                   "Single-color charts must use the accent for every usage level")
+                        } else {
+                            assert(counts[0...2].allSatisfy { $0 > 5 } && counts[3] == 0,
+                                   "Default and unknown modes must retain all threshold colors")
+                        }
+                        assert(gapPixels == 0, "Neither color mode may connect missing history samples")
+                        snapshot(window, name: "chart-colors-\(mode)-\(theme)-\(fill)")
+                    }))
+                }
+            }
+        }
+        for language in ["en", "ru", "de"] {
+            steps.append((0.1, {
+                window.contentViewController = NSHostingController(rootView:
+                    ChartSettingsView(namespace: namespace).defaultAppStorage(defaults)
+                        .environment(\.locale, Locale(identifier: language))
+                )
+                window.setContentSize(window.contentViewController!.view.fittingSize)
+                window.makeKeyAndOrderFront(nil)
+            }))
+            steps.append((0.2, { snapshot(window, name: "chart-colors-settings-\(language)") }))
+        }
+        steps.append((0.1, {
+            defaults.set("accent", forKey: "\(namespace).colorMode")
+            defaults.set(4, forKey: "\(namespace).lineWidth")
+            defaults.set(100, forKey: "\(namespace).height")
+            defaults.set(50, forKey: "\(namespace).transitionWidth")
+            defaults.set("accent", forKey: "chart_RAM.colorMode")
+            defaults.set("accent", forKey: "indicatorColorMode")
+        }))
+        steps.append((0.2, {
+            window.setContentSize(window.contentViewController!.view.fittingSize)
+        }))
+        steps.append((0.2, {
+            let view = window.contentView!
+            click(NSPoint(x: view.bounds.maxX - 35,
+                          y: view.isFlipped ? view.bounds.maxY - 31 : view.bounds.minY + 31), in: view)
+        }))
+        steps.append((0.2, {
+            assert(defaults.string(forKey: "\(namespace).colorMode") == "thresholds")
+            assert(defaults.double(forKey: "\(namespace).lineWidth") == 1.5)
+            assert(defaults.double(forKey: "\(namespace).height") == 60)
+            assert(defaults.double(forKey: "\(namespace).transitionWidth") == 20)
+            assert(defaults.string(forKey: "chart_RAM.colorMode") == "accent")
+            assert(defaults.string(forKey: "indicatorColorMode") == "accent")
+            assert(defaults.integer(forKey: "usageColorCritical") == 0xFF0000)
+            window.close()
+            defaults.removePersistentDomain(forName: suite)
+            UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+            print("Chart color pixels, history gaps, fill, unknown mode and scoped settings reset passed")
+        }))
+        return steps
+    }
+
+    @MainActor static func indicatorStyleSteps() -> [(Double, @MainActor () -> Void)] {
+        let suite = "VitalsSmoke.IndicatorStyles.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        let vm = SystemViewModel(defaults: defaults)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 180),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        var savedArguments: [String: Any] = [:]
+        var steps: [(Double, @MainActor () -> Void)] = [(0.1, {
+            savedArguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+            var arguments = savedArguments
+            for key in ["panelCompact", "cpuIndicatorStyle", "ramIndicatorStyle", "gpuIndicatorStyle", "indicatorColorMode"] {
+                arguments.removeValue(forKey: key)
+            }
+            UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+            for style in IndicatorStyle.allCases {
+                for compact in [true, false] {
+                    defaults.set(compact, forKey: "panelCompact")
+                    for width: CGFloat in [328, 388] {
+                        for language in ["en", "ru", "de"] {
+                            let row = HStack {
+                                MetricIndicator(style: style, value: 0, text: "0%", label: "gpu_label_render")
+                                    .frame(maxWidth: .infinity)
+                                MetricIndicator(style: style, value: 100, text: "100%", label: "gpu_label_util")
+                                    .frame(maxWidth: .infinity)
+                                MetricIndicator(style: style, value: nil, text: "N/A", label: "gpu_label_tiler")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .frame(width: width)
+                            .defaultAppStorage(defaults)
+                            .environment(\.locale, Locale(identifier: language))
+                            let view = NSHostingView(rootView: row)
+                            let size = view.fittingSize
+                            assert(abs(size.width - width) < 1 && (20...120).contains(size.height),
+                                   "Zero, full usage and N/A must fit three GPU columns in both styles")
+                        }
+                    }
+                }
+            }
+        })]
+        for module in ["CPU", "RAM", "GPU"] {
+            for style in IndicatorStyle.allCases {
+                steps.append((0.1, {
+                    defaults.set(true, forKey: "panelCompact")
+                    defaults.set(style.rawValue, forKey: "\(module.lowercased())IndicatorStyle")
+                    let content: AnyView
+                    switch module {
+                    case "CPU": content = AnyView(CPUIndicatorsView())
+                    case "RAM": content = AnyView(RAMIndicatorsView())
+                    default: content = AnyView(GPUIndicatorsView())
+                    }
+                    window.contentViewController = NSHostingController(rootView:
+                        content.environmentObject(vm).defaultAppStorage(defaults)
+                            .environment(\.locale, Locale(identifier: "ru"))
+                            .preferredColorScheme(.dark)
+                            .padding(16)
+                    )
+                    window.setContentSize(NSSize(width: 360, height: 180))
+                    window.center()
+                    window.makeKeyAndOrderFront(nil)
+                }))
+                steps.append((0.2, {
+                    snapshot(window, name: "indicator-style-\(module.lowercased())-\(style.rawValue)")
+                }))
+            }
+        }
+        for language in ["en", "ru", "de"] {
+            steps.append((0.1, {
+                window.contentViewController = NSHostingController(rootView:
+                    AppearanceSettingsView().defaultAppStorage(defaults)
+                        .environment(\.locale, Locale(identifier: language))
+                )
+                window.setContentSize(NSSize(width: 520, height: 620))
+                window.makeKeyAndOrderFront(nil)
+            }))
+            steps.append((0.2, { scrollSettingsToBottom(window) }))
+            steps.append((0.1, { snapshot(window, name: "indicator-style-settings-\(language)") }))
+        }
+        steps.append((0.1, {
+            window.close()
+            defaults.removePersistentDomain(forName: suite)
+            UserDefaults.standard.setVolatileDomain(savedArguments, forName: UserDefaults.argumentDomain)
+            print("Shared CPU/RAM/GPU ring/value styles, three-column geometry and localized settings passed")
+        }))
+        return steps
+    }
+
     @MainActor static func indicatorColorSteps() -> [(Double, @MainActor () -> Void)] {
         let suite = "VitalsSmoke.IndicatorColors.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
@@ -121,10 +598,6 @@ struct PopoverSmokeTests {
                         } else if mode == "accent" {
                             assert(accentPixels > 30, "Single-color mode must render the environment accent color")
                         } else {
-                            if pixels(bitmap, near: thresholdColor) <= 30 || accentPixels != 0 {
-                                try! bitmap.representation(using: .png, properties: [:])!.write(to:
-                                    URL(fileURLWithPath: "/private/tmp/vitals-indicator-color-probe.png"))
-                            }
                             assert(pixels(bitmap, near: thresholdColor) > 30 && accentPixels == 0,
                                    "Palette mismatch: mode=\(mode), value=\(String(describing: value)), theme=\(theme), green=\(pixels(bitmap, near: 0x00FF00)), yellow=\(pixels(bitmap, near: 0xFFFF00)), red=\(pixels(bitmap, near: 0xFF0000)), accent=\(accentPixels)")
                         }
@@ -193,7 +666,7 @@ struct PopoverSmokeTests {
                         for compact in [true, false] {
                             defaults.set(compact, forKey: "panelCompact")
                             var measured: [(Bool, CGFloat)] = []
-                            for style in [RAMIndicatorStyle.ring, .value] {
+                            for style in [IndicatorStyle.ring, .value] {
                                 for indicatorsVisible in [false, true] {
                                     for repeated in [false, true] {
                                         defaults.set(style.rawValue, forKey: "ramIndicatorStyle")
@@ -294,7 +767,7 @@ struct PopoverSmokeTests {
         steps.append((0.2, {
             let view = window.contentView!
             // Fixed 520x620 scrolled form: click the repetition switch in the RAM section.
-            let y = view.isFlipped ? view.bounds.maxY - 158 : view.bounds.minY + 158
+            let y = view.isFlipped ? view.bounds.maxY - 302 : view.bounds.minY + 302
             click(NSPoint(x: 470, y: y), in: view)
         }))
         steps.append((0.2, {
@@ -302,7 +775,7 @@ struct PopoverSmokeTests {
                    "The actual settings toggle must write to the selected store")
             defaults.set(false, forKey: "ramRepeatIndicatorValues")
             let view = window.contentView!
-            let y = view.isFlipped ? view.bounds.maxY - 42 : view.bounds.minY + 42
+            let y = view.isFlipped ? view.bounds.maxY - 186 : view.bounds.minY + 186
             click(NSPoint(x: 50, y: y), in: view)
         }))
         steps.append((0.2, {
@@ -790,6 +1263,26 @@ struct PopoverSmokeTests {
 
     @MainActor static func main() {
         let app = NSApplication.shared
+        if CommandLine.arguments.contains("--block-settings-only") {
+            schedule(blockSettingsSteps())
+            app.run()
+            return
+        }
+        if CommandLine.arguments.contains("--appearance-controls-only") {
+            schedule(appearanceControlsSteps())
+            app.run()
+            return
+        }
+        if CommandLine.arguments.contains("--chart-colors-only") {
+            schedule(chartColorSteps())
+            app.run()
+            return
+        }
+        if CommandLine.arguments.contains("--indicator-styles-only") {
+            schedule(indicatorStyleSteps())
+            app.run()
+            return
+        }
         if CommandLine.arguments.contains("--indicator-colors-only") {
             schedule(indicatorColorSteps())
             app.run()
@@ -1227,6 +1720,10 @@ struct PopoverSmokeTests {
         steps.append(contentsOf: releaseNotesSteps())
         steps.append(contentsOf: ramDetailsLayoutSteps())
         steps.append(contentsOf: indicatorColorSteps())
+        steps.append(contentsOf: indicatorStyleSteps())
+        steps.append(contentsOf: chartColorSteps())
+        steps.append(contentsOf: appearanceControlsSteps())
+        steps.append(contentsOf: blockSettingsSteps())
         schedule(steps)
         app.run()
     }

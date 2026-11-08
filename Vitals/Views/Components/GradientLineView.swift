@@ -13,6 +13,7 @@ struct GradientLineView: View {
     @AppStorage var lineWidth: Double
     @AppStorage var height: Double
     @AppStorage var transitionWidth: Double
+    private var colors: UsageColorPreferences
     @AppStorage("warningThreshold") private var warningThreshold: Double = 50
     @AppStorage("criticalThreshold") private var criticalThreshold: Double = 80
     @AppStorage("panelCompact") private var compact = true
@@ -25,6 +26,7 @@ struct GradientLineView: View {
             _lineWidth = AppStorage(wrappedValue: 1.5, "\(namespace).lineWidth")
             _height = AppStorage(wrappedValue: 60.0, "\(namespace).height")
             _transitionWidth = AppStorage(wrappedValue: 20.0, "\(namespace).transitionWidth")
+            colors = UsageColorPreferences(group: .charts, namespace: namespace)
         }
 
     private var sortedSegments: [Segment] {
@@ -52,7 +54,8 @@ struct GradientLineView: View {
                 let points = makePoints(from: run, size: size, indexRange: indexRange)
                 let start = points.first!.x
                 let span = points.last!.x - start
-                let categoryGradient = Gradient(stops: colorScale.gradientStops(
+                let categoryGradient = colors.mode == .accent ? Gradient(colors: [.accentColor, .accentColor])
+                    : Gradient(stops: colorScale.gradientStops(
                     points: run, width: span, transitionWidth: transitionWidth
                 ).map { .init(color: palette.color(for: $0.category),
                               location: (start + $0.location * span) / max(1, size.width)) })
@@ -98,10 +101,7 @@ struct GradientLineView: View {
         )
 
         context.drawLayer { layer in
-            /*
-             Сначала рисуем горизонтальный градиент категорий:
-             normal → warning → critical.
-             */
+            // Apply the selected colors before masking the fill vertically.
             layer.fill(
                 areaPath,
                 with: .linearGradient(

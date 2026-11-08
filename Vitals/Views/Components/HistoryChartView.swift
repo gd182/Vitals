@@ -5,6 +5,8 @@ struct HistoryChartView: View {
     let namespace: String
     let unavailableMessage: String?
     @AppStorage private var height: Double
+    @AppStorage private var showScale: Bool
+    @AppStorage private var showGrid: Bool
     @AppStorage("panelCompact") private var compact = true
     @State private var cursorIndex: Int?
 
@@ -13,13 +15,35 @@ struct HistoryChartView: View {
         self.namespace = namespace
         self.unavailableMessage = unavailableMessage
         _height = AppStorage(wrappedValue: 60, "\(namespace).height")
+        _showScale = AppStorage(wrappedValue: true, "\(namespace).showScale")
+        _showGrid = AppStorage(wrappedValue: true, "\(namespace).showGrid")
     }
 
     var body: some View {
+        HStack(spacing: 6) {
+            if showScale && unavailableMessage == nil {
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(verbatim: "100%")
+                    Spacer(minLength: 0)
+                    Text(verbatim: "50%")
+                    Spacer(minLength: 0)
+                    Text(verbatim: "0%")
+                }
+                .font(.system(size: compact ? 8 : 9).monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(width: 30, alignment: .trailing)
+                .accessibilityHidden(true)
+            }
+            plot
+        }
+        .frame(height: compact ? max(24, height * 0.6) : height)
+    }
+
+    private var plot: some View {
         let allPoints = segments.flatMap(\.points)
         let lastIndex = allPoints.last?.index ?? 0
         let firstIndex = allPoints.first?.index ?? 0
-        GeometryReader { geometry in
+        return GeometryReader { geometry in
             if let unavailableMessage {
                 Text(LocalizedStringKey(unavailableMessage))
                     .font(.caption)
@@ -30,6 +54,20 @@ struct HistoryChartView: View {
                     .accessibilityIdentifier("gpu-chart-unavailable")
             } else {
                 ZStack(alignment: .topLeading) {
+                    if showGrid {
+                        Canvas { context, size in
+                            for fraction in [CGFloat(0), 0.5, 1] {
+                                let y = min(max(0.5, size.height * fraction), size.height - 0.5)
+                                var path = Path()
+                                path.move(to: CGPoint(x: 0, y: y))
+                                path.addLine(to: CGPoint(x: size.width, y: y))
+                                context.stroke(path, with: .color(.primary.opacity(0.12)),
+                                               style: StrokeStyle(lineWidth: 0.5, dash: [3, 3]))
+                            }
+                        }
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                    }
                     GradientLineView(segments: segments, namespace: namespace)
                         .allowsHitTesting(false)
                     Color.clear

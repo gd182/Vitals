@@ -7,7 +7,7 @@ struct CPUView: View {
     @StateObject var config = DashboardConfig(namespace: "CPU")
     
     let blocks: [DashboardBlock] = [
-        DashboardBlock(id: "cpu_indicators", title: "block_indicators", content: .cpuIndicators, hasSettings: false),
+        DashboardBlock(id: "cpu_indicators", title: "block_indicators", content: .cpuIndicators, hasSettings: true),
         DashboardBlock(id: "cpu_details", title: "block_details_cpu", content: .cpuDetails, hasSettings: false),
         DashboardBlock(id: "cpu_chart", title: "block_chart", content: .cpuChart(namespace: "chart_CPU"), hasSettings: true),
         DashboardBlock(id: "cpu_processes", title: "block_processes", content: .cpuProcesses, hasSettings: false),

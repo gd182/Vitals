@@ -15,7 +15,7 @@ struct ChartColorTests {
             .appendingPathComponent("Localizable.xcstrings")
         let catalog = try! JSONSerialization.jsonObject(with: Data(contentsOf: catalogURL)) as! [String: Any]
         let strings = catalog["strings"] as! [String: Any]
-        for key in ["indicator_color_mode", "indicator_color_mode_thresholds", "indicator_color_mode_accent", "indicator_color_mode_help"] {
+        for key in ["panel_block_settings", "chart_color_mode", "indicator_color_mode", "indicator_color_mode_thresholds", "indicator_color_mode_accent", "indicator_color_mode_help", "sync_chart_colors", "sync_indicator_colors", "sync_colors_help", "indicator_cpu_usage", "indicator_cpu_temperature", "indicator_style", "chart_show_scale", "chart_show_grid"] {
             let entry = strings[key] as! [String: Any]
             let translations = entry["localizations"] as! [String: Any]
             for language in ["en", "ru", "de"] {

@@ -1,11 +1,11 @@
 //
-//  RAMIndicatorStyle.swift
+//  IndicatorStyle.swift
 //  Vitals
 //
 //  Created by gd182 on 10/24/26.
 //
 
-enum RAMIndicatorStyle: String {
+nonisolated enum IndicatorStyle: String, CaseIterable {
     case ring
     case value
 }

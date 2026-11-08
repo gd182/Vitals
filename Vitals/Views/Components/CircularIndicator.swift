@@ -5,20 +5,21 @@ struct CircularIndicator: View {
     var text: String
     var label: LocalizedStringKey
     @AppStorage("panelCompact") private var compact = true
-    @AppStorage("indicatorColorMode") private var colorMode: IndicatorColorMode = .thresholds
+    private var colors: UsageColorPreferences
     private var palette = UsagePalette()
     @AppStorage("warningThreshold") private var warningThreshold: Double = 50
     @AppStorage("criticalThreshold") private var criticalThreshold: Double = 80
 
-    init(value: Double?, text: String, label: LocalizedStringKey) {
+    init(value: Double?, text: String, label: LocalizedStringKey, metric: IndicatorMetric = .cpuUsage) {
         self.value = value
         self.text = text
         self.label = label
+        colors = UsageColorPreferences(group: .indicators, namespace: metric.namespace)
     }
 
     var indicatorColor: Color {
         guard let value, value.isFinite else { return .secondary }
-        if colorMode == .accent { return .accentColor }
+        if colors.mode == .accent { return .accentColor }
         return palette.color(for: UsageColorScale(warning: Float(warningThreshold), critical: Float(criticalThreshold))
             .category(for: Float(value)))
     }

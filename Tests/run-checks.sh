@@ -26,7 +26,7 @@ xcrun clang++ "${cxx_flags[@]}" -O2 -fobjc-arc -I Vitals/Core -I Vitals/Bridge \
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
     Tests/RAMDetailsLayoutTests.swift Vitals/Models/RAMDetailsLayout.swift \
-    Vitals/Models/RAMIndicatorStyle.swift -o "$check_dir/ram-details-layout-tests"
+    Vitals/Models/IndicatorStyle.swift -o "$check_dir/ram-details-layout-tests"
 "$check_dir/ram-details-layout-tests"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
@@ -81,7 +81,7 @@ xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
     Tests/ChartColorTests.swift Vitals/Models/UsageColorScale.swift Vitals/Models/UsagePalette.swift \
-    Vitals/Models/IndicatorColorMode.swift \
+    Vitals/Models/UsageColorMode.swift Vitals/Models/UsageColorPreferences.swift Vitals/Models/IndicatorMetric.swift \
     Vitals/Utils/CircularBuffer.swift Vitals/Utils/HistoryData.swift \
     Vitals/Views/Components/GradientLineView.swift Vitals/Views/Components/CircularIndicator.swift \
     -o "$check_dir/color-tests"
@@ -89,10 +89,16 @@ xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
     Tests/SettingsPreferencesTests.swift Vitals/Models/MenuBarPreferences.swift Vitals/Models/DashboardConfig.swift \
-    Vitals/Models/RAMIndicatorStyle.swift Vitals/Models/ProcessListLayout.swift \
-    Vitals/Models/IndicatorColorMode.swift \
+    Vitals/Models/IndicatorStyle.swift Vitals/Models/ProcessListLayout.swift \
+    Vitals/Models/UsageColorMode.swift Vitals/Models/UsageColorPreferences.swift Vitals/Models/IndicatorMetric.swift \
     -o "$check_dir/settings-tests"
 "$check_dir/settings-tests"
+
+xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
+    Tests/AppearanceControlsTests.swift Vitals/Models/UsageColorMode.swift \
+    Vitals/Models/UsageColorPreferences.swift Vitals/Models/IndicatorMetric.swift \
+    Vitals/Views/Components/AnchoredColorPicker.swift -o "$check_dir/appearance-controls-tests"
+"$check_dir/appearance-controls-tests"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
     Tests/LoginItemTests.swift Vitals/Models/LoginItemSettings.swift \

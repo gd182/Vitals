@@ -7,12 +7,13 @@ struct AppearanceSettingsView: View {
     @AppStorage("panelCompact") private var compact = true
     @AppStorage("panelSectionTitles") private var sectionTitles = true
     @AppStorage("chartFill") private var chartFill = true
-    @AppStorage("indicatorColorMode") private var indicatorColorMode: IndicatorColorMode = .thresholds
     @AppStorage("ramShowSwap") private var showSwap = true
     @AppStorage("ramShowMemoryPressure") private var showMemoryPressure = true
     @AppStorage("ramRepeatIndicatorValues") private var repeatIndicatorValues = true
     @AppStorage("ramIndicatorStyle")
-        private var ramIndicatorStyle: RAMIndicatorStyle = .ring
+        private var ramIndicatorStyle: IndicatorStyle = .ring
+    @AppStorage("cpuIndicatorStyle") private var cpuIndicatorStyle: IndicatorStyle = .ring
+    @AppStorage("gpuIndicatorStyle") private var gpuIndicatorStyle: IndicatorStyle = .ring
     @AppStorage("cpuProcessVisibleRows") private var cpuProcessRows = ProcessListLayout.defaultVisibleRows
     @AppStorage("ramProcessVisibleRows") private var ramProcessRows = ProcessListLayout.defaultVisibleRows
 
@@ -52,20 +53,19 @@ struct AppearanceSettingsView: View {
                 Toggle("panel_section_titles", isOn: $sectionTitles)
                 Toggle("chart_fill", isOn: $chartFill)
                 Section("CPU") {
+                    IndicatorStylePicker(style: $cpuIndicatorStyle)
                     processRowsStepper($cpuProcessRows)
-                    Button { cpuProcessRows = ProcessListLayout.defaultVisibleRows } label: {
+                    Button {
+                        cpuIndicatorStyle = .ring
+                        cpuProcessRows = ProcessListLayout.defaultVisibleRows
+                    } label: {
                         Image(systemName: "arrow.counterclockwise")
                     }
                     .help("panel_reset")
                 }
                 Section("RAM") {
                     processRowsStepper($ramProcessRows)
-                    Picker("ram_indicator_style", selection: $ramIndicatorStyle) {
-                        Text("ram_indicator_ring")
-                            .tag(RAMIndicatorStyle.ring)
-                        Text("ram_indicator_value")
-                            .tag(RAMIndicatorStyle.value)
-                    }
+                    IndicatorStylePicker(style: $ramIndicatorStyle)
                     Toggle("ram_repeat_indicator_values", isOn: $repeatIndicatorValues)
                         .help("ram_repeat_indicator_values_help")
                     Toggle("memory_swap_used", isOn: $showSwap)
@@ -79,24 +79,21 @@ struct AppearanceSettingsView: View {
                         } label: { Image(systemName: "arrow.counterclockwise") }
                         .help("panel_reset")
                 }
-            } else if tab == 1 {
-                Section {
-                    Picker("indicator_color_mode", selection: $indicatorColorMode) {
-                        Text("indicator_color_mode_thresholds").tag(IndicatorColorMode.thresholds)
-                        Text("indicator_color_mode_accent").tag(IndicatorColorMode.accent)
-                    }
-                    .pickerStyle(.menu)
-                    .help("indicator_color_mode_help")
-                    Button { indicatorColorMode = .thresholds } label: {
+                Section("GPU") {
+                    IndicatorStylePicker(style: $gpuIndicatorStyle)
+                    Button { gpuIndicatorStyle = .ring } label: {
                         Image(systemName: "arrow.counterclockwise")
                     }
                     .help("panel_reset")
-                    .accessibilityLabel(Text("panel_reset"))
+                }
+            } else if tab == 1 {
+                Section {
+                    IndicatorColorControls(metrics: IndicatorMetric.allCases)
                 }
                 Section("usage_colors") {
-                    ColorPicker("usage_normal", selection: palette.binding(for: .normal), supportsOpacity: false)
-                    ColorPicker("threshold_warning", selection: palette.binding(for: .warning), supportsOpacity: false)
-                    ColorPicker("threshold_critical", selection: palette.binding(for: .critical), supportsOpacity: false)
+                    AnchoredColorPicker("usage_normal", selection: palette.binding(for: .normal))
+                    AnchoredColorPicker("threshold_warning", selection: palette.binding(for: .warning))
+                    AnchoredColorPicker("threshold_critical", selection: palette.binding(for: .critical))
                     Button { palette.reset() } label: { Image(systemName: "arrow.counterclockwise") }
                         .help("panel_reset")
                 }

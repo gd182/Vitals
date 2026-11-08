@@ -14,7 +14,7 @@ struct GPUView: View {
     @StateObject var config = DashboardConfig(namespace: "GPU")
         
     let blocks: [DashboardBlock] = [
-        DashboardBlock(id: "gpu_indicators", title: "block_indicators", content: .gpuIndicators, hasSettings: false),
+        DashboardBlock(id: "gpu_indicators", title: "block_indicators", content: .gpuIndicators, hasSettings: true),
         DashboardBlock(id: "gpu_details", title: "block_details_gpu", content: .gpuDetails, hasSettings: false),
         DashboardBlock(id: "gpu_chart_utl", title: "block_chart_gpu_util", content: .gpuChartUtl(namespace: "chart_GPU_utl"), hasSettings: true, helpTopic: .gpuUtilization),
         DashboardBlock(id: "gpu_chart_render", title: "block_chart_gpu_render", content: .gpuChartRender(namespace: "chart_GPU_render"), hasSettings: true, helpTopic: .gpuRenderer),

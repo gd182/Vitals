@@ -15,7 +15,7 @@ struct RAMDetailsView: View {
     let indicatorsVisible: Bool
 
     @AppStorage("ramIndicatorStyle")
-    private var indicatorStyle: RAMIndicatorStyle = .ring
+    private var indicatorStyle: IndicatorStyle = .ring
 
     @AppStorage("ramRepeatIndicatorValues")
     private var repeatIndicatorValues = true

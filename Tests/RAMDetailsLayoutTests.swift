@@ -3,7 +3,7 @@ import Foundation
 @main
 struct RAMDetailsLayoutTests {
     static func main() throws {
-        let cases: [(RAMIndicatorStyle, Bool, Bool, Bool)] = [
+        let cases: [(IndicatorStyle, Bool, Bool, Bool)] = [
             (.ring, false, false, true),
             (.ring, false, true, true),
             (.ring, true, false, true),

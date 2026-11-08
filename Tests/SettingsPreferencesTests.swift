@@ -3,13 +3,13 @@ import SwiftUI
 
 @MainActor
 private struct RAMIndicatorPreferencesProbe {
-    @AppStorage private var storedStyle: RAMIndicatorStyle
+    @AppStorage private var storedStyle: IndicatorStyle
 
-    init(defaults: UserDefaults) {
-        _storedStyle = AppStorage(wrappedValue: .ring, "ramIndicatorStyle", store: defaults)
+    init(defaults: UserDefaults, key: String = "ramIndicatorStyle") {
+        _storedStyle = AppStorage(wrappedValue: .ring, key, store: defaults)
     }
 
-    var style: RAMIndicatorStyle {
+    var style: IndicatorStyle {
         get { storedStyle }
         nonmutating set { storedStyle = newValue }
     }
@@ -31,13 +31,13 @@ private struct RAMDetailRepetitionProbe {
 
 @MainActor
 private struct IndicatorColorModeProbe {
-    @AppStorage private var mode: IndicatorColorMode
+    @AppStorage private var mode: UsageColorMode
 
-    init(defaults: UserDefaults) {
-        _mode = AppStorage(wrappedValue: .thresholds, "indicatorColorMode", store: defaults)
+    init(defaults: UserDefaults, key: String = "indicatorColorMode") {
+        _mode = AppStorage(wrappedValue: .thresholds, key, store: defaults)
     }
 
-    var value: IndicatorColorMode {
+    var value: UsageColorMode {
         get { mode }
         nonmutating set { mode = newValue }
     }
@@ -88,8 +88,10 @@ struct SettingsPreferencesTests {
         layout.reset(ids: ["a", "b", "d"])
         assert(layout.order == ["a", "b", "d"] && layout.isVisible(id: "b"))
         testRAMIndicatorStyle()
+        testIndependentIndicatorStyles()
         testRAMDetailRepetition()
         testIndicatorColorMode()
+        testChartColorModes()
         testProcessRows()
         print("Menu-bar preferences and accessibility fallback checks passed")
     }
@@ -102,7 +104,7 @@ struct SettingsPreferencesTests {
         defaults.set(0x123456, forKey: "usageColorWarning")
         defaults.set(65, forKey: "warningThreshold")
         let writer = IndicatorColorModeProbe(defaults: defaults)
-        for mode in IndicatorColorMode.allCases {
+        for mode in UsageColorMode.allCases {
             writer.value = mode
             let reopened = IndicatorColorModeProbe(defaults: UserDefaults(suiteName: suite)!)
             assert(reopened.value == mode)
@@ -117,6 +119,34 @@ struct SettingsPreferencesTests {
         assert(defaults.string(forKey: "indicatorColorMode") == "thresholds")
         assert(defaults.integer(forKey: "usageColorWarning") == 0x123456)
         print("Indicator color mode defaults, persistence, unknown values and palette independence passed")
+    }
+
+    @MainActor private static func testChartColorModes() {
+        let suite = "VitalsChartColorModes.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let namespaces = ["chart_CPU", "chart_RAM", "chart_GPU_utl", "chart_GPU_render", "chart_GPU_tiler", "chart_GPU_ane"]
+        let indicator = IndicatorColorModeProbe(defaults: defaults)
+        for namespace in namespaces {
+            let key = "\(namespace).colorMode"
+            let chart = IndicatorColorModeProbe(defaults: defaults, key: key)
+            assert(chart.value == .thresholds)
+            for mode in UsageColorMode.allCases {
+                chart.value = mode
+                assert(IndicatorColorModeProbe(defaults: UserDefaults(suiteName: suite)!, key: key).value == mode)
+                assert(indicator.value == .thresholds)
+            }
+            for invalid: Any in ["future-mode", "", 42] {
+                defaults.set(invalid, forKey: key)
+                assert(IndicatorColorModeProbe(defaults: defaults, key: key).value == .thresholds)
+            }
+            chart.value = .accent
+        }
+        IndicatorColorModeProbe(defaults: defaults, key: "chart_RAM.colorMode").value = .thresholds
+        for namespace in namespaces where namespace != "chart_RAM" {
+            assert(IndicatorColorModeProbe(defaults: defaults, key: "\(namespace).colorMode").value == .accent)
+        }
+        print("Per-chart color modes persist independently, handle unknown values and preserve indicator preferences")
     }
 
     @MainActor private static func testRAMDetailRepetition() {
@@ -179,7 +209,7 @@ struct SettingsPreferencesTests {
         defer { defaults.removePersistentDomain(forName: suite) }
 
         assert(RAMIndicatorPreferencesProbe(defaults: defaults).style == .ring)
-        for style in [RAMIndicatorStyle.ring, .value] {
+        for style in [IndicatorStyle.ring, .value] {
             let writer = RAMIndicatorPreferencesProbe(defaults: defaults)
             writer.style = style
             assert(defaults.string(forKey: "ramIndicatorStyle") == style.rawValue)
@@ -194,5 +224,32 @@ struct SettingsPreferencesTests {
         assert(defaults.string(forKey: "ramIndicatorStyle") == "ring")
         assert(RAMIndicatorPreferencesProbe(defaults: defaults).style == .ring)
         print("RAM indicator persistence, unknown value and reset checks passed")
+    }
+
+    @MainActor private static func testIndependentIndicatorStyles() {
+        let suite = "VitalsIndicatorStyles.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let keys = ["cpuIndicatorStyle", "ramIndicatorStyle", "gpuIndicatorStyle"]
+        for key in keys {
+            assert(RAMIndicatorPreferencesProbe(defaults: defaults, key: key).style == .ring)
+        }
+        for key in keys {
+            let writer = RAMIndicatorPreferencesProbe(defaults: defaults, key: key)
+            for style in IndicatorStyle.allCases {
+                writer.style = style
+                let reopened = RAMIndicatorPreferencesProbe(defaults: UserDefaults(suiteName: suite)!, key: key)
+                assert(reopened.style == style)
+            }
+            for invalid: Any in ["future-style", "", 123] {
+                defaults.set(invalid, forKey: key)
+                assert(RAMIndicatorPreferencesProbe(defaults: defaults, key: key).style == .ring)
+            }
+            writer.style = .value
+        }
+        RAMIndicatorPreferencesProbe(defaults: defaults, key: "cpuIndicatorStyle").style = .ring
+        assert(RAMIndicatorPreferencesProbe(defaults: defaults, key: "ramIndicatorStyle").style == .value)
+        assert(RAMIndicatorPreferencesProbe(defaults: defaults, key: "gpuIndicatorStyle").style == .value)
+        print("CPU/RAM/GPU indicator styles persist independently and handle unknown stored values")
     }
 }

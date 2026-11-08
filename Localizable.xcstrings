@@ -24,12 +24,96 @@
         }
       }
     },
+    "chart_color_mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagrammfarben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chart colors"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цвета графика"
+          }
+        }
+      }
+    },
+    "chart_show_grid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestricheltes Raster anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show dashed grid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать пунктирную сетку"
+          }
+        }
+      }
+    },
+    "chart_show_scale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prozentskala anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show percentage scale"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать шкалу процентов"
+          }
+        }
+      }
+    },
     "indicator_color_mode" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Anzeigefarben" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Indicator colors" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Цвета индикаторов" } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbmodus für alle Anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color mode for all indicators"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим цвета для всех индикаторов"
+          }
+        }
       }
     },
     "indicator_color_mode_thresholds" : {
@@ -579,6 +663,91 @@
         }
       }
     },
+    "indicator_cpu_temperature" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "CPU-Temperatur" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "CPU temperature" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Температура CPU" } }
+      }
+    },
+    "indicator_cpu_usage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "CPU-Auslastung" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "CPU usage" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Загрузка CPU" } }
+      }
+    },
+    "indicator_style" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darstellung des gesamten Blocks"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Style for the entire block"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вид всего блока"
+          }
+        }
+      }
+    },
+    "indicator_style_ring" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ring"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кольцо"
+          }
+        }
+      }
+    },
+    "indicator_style_value" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Value"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Значение"
+          }
+        }
+      }
+    },
     "metric_explanation" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -904,6 +1073,14 @@
     "OK" : {
       "comment" : "The text on a button that dismisses an alert.",
       "isCommentAutoGenerated" : true
+    },
+    "panel_block_settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : { "stringUnit" : { "state" : "translated", "value" : "Blockeinstellungen" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Block settings" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Настройки блока" } }
+      }
     },
     "panel_chart_settings" : {
       "extractionState" : "manual",
@@ -1839,6 +2016,75 @@
         }
       }
     },
+    "sync_chart_colors" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagrammfarben synchronisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync chart colors"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизировать цвета графиков"
+          }
+        }
+      }
+    },
+    "sync_colors_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwendet den gewählten Farbmodus für die ganze Gruppe. Beim Ausschalten bleibt der aktuelle Modus für jedes Element erhalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the selected color mode for the entire group. Turning sync off keeps the current mode for each item."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбранный режим цвета применяется ко всей группе. При отключении каждый элемент сохраняет текущий режим."
+          }
+        }
+      }
+    },
+    "sync_indicator_colors" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigefarben synchronisieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync indicator colors"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Синхронизировать цвета индикаторов"
+          }
+        }
+      }
+    },
     "threshold_critical" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2170,29 +2416,6 @@
         }
       }
     },
-    "usage_colors" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auslastungsfarben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load colors"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цвета нагрузки"
-          }
-        }
-      }
-    },
     "ram_repeat_indicator_values" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2207,75 +2430,6 @@
         "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Werte erscheinen auch in der numerischen Anzeige. Ist die Anzeige ausgeblendet oder als Ring dargestellt, bleiben die Detailzeilen sichtbar." } },
         "en" : { "stringUnit" : { "state" : "translated", "value" : "These values also appear in the numeric indicator. When the indicator is hidden or uses a ring, the detail rows remain visible." } },
         "ru" : { "stringUnit" : { "state" : "translated", "value" : "В числовом режиме эти объёмы уже показаны в индикаторе. Если индикатор скрыт или выбран круговой режим, строки в подробностях остаются видимыми." } }
-      }
-    },
-    "ram_indicator_style" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anzeigestil"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indicator Style"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Вид индикатора"
-          }
-        }
-      }
-    },
-    "ram_indicator_ring" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ring"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ring"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кольцо"
-          }
-        }
-      }
-    },
-    "ram_indicator_value" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wert"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Value"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Значение"
-          }
-        }
       }
     },
     "updates_last_successful_check" : {

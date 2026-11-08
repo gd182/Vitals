@@ -57,9 +57,11 @@ struct DashboardView: View {
                     .help("panel_reset")
                 }
                 Button {
+                    showingSettingsFor = nil
                     isEditing.toggle()
                 } label: { Image(systemName: isEditing ? "checkmark" : "slider.horizontal.3") }
                 .help(isEditing ? LocalizedStringKey("panel_done") : LocalizedStringKey("panel_customize"))
+                .accessibilityIdentifier("panel-customize")
                 Button {
                     NSApp.activate(ignoringOtherApps: true)
                     openSettings()
@@ -98,9 +100,11 @@ struct DashboardView: View {
                                         Button { config.moveDown(id: id) } label: { Image(systemName: "chevron.down") }
                                             .disabled(config.order.last == id).help("panel_move_down")
                                     }
-                                    if block.hasSettings {
+                                    if isEditing && block.hasSettings {
                                         Button { showingSettingsFor = block.content } label: { Image(systemName: "gearshape") }
-                                            .help("panel_chart_settings")
+                                            .help("panel_block_settings")
+                                            .accessibilityLabel("panel_block_settings")
+                                            .accessibilityIdentifier("block-settings-\(id)")
                                             .popover(isPresented: Binding(
                                                 get: { showingSettingsFor?.id == block.content.id },
                                                 set: { if !$0 { showingSettingsFor = nil } }
@@ -157,6 +161,12 @@ struct DashboardView: View {
     @ViewBuilder
     func settingsView(for content: BlockContent) -> some View {
         switch content {
+        case .cpuIndicators:
+            IndicatorSettingsView(module: .cpu)
+        case .ramIndicators:
+            IndicatorSettingsView(module: .ram)
+        case .gpuIndicators:
+            IndicatorSettingsView(module: .gpu)
         case .cpuChart(let namespace):
             ChartSettingsView(namespace: namespace)
         case .gpuChartUtl(let namespace):

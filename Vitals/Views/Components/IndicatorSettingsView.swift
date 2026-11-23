@@ -13,11 +13,15 @@ struct IndicatorStylePicker: View {
 }
 
 struct IndicatorSettingsView: View {
-    let module: MenuBarModule
+    enum Module: String {
+        case cpu = "CPU", ram = "RAM", gpu = "GPU"
+        var title: String { rawValue }
+    }
+    let module: Module
     private let metrics: [IndicatorMetric]
     @AppStorage private var style: IndicatorStyle
 
-    init(module: MenuBarModule) {
+    init(module: Module) {
         self.module = module
         let metrics: [IndicatorMetric]
         let styleKey: String

@@ -1,0 +1,74 @@
+{
+  "schema_version": 33,
+  "time": {
+    "uptime_ns": "543633791117666",
+    "continuous_ns": "1608014697478416",
+    "wall_unix_ns": "1794696565009373000"
+  },
+  "hardware": {
+    "quality": {
+      "status": "ok",
+      "detail": "reported_service_properties",
+      "native_error": null
+    },
+    "time": {
+      "uptime_ns": "543633789581583",
+      "continuous_ns": "1608014695942291",
+      "wall_unix_ns": "1794696565007837000"
+    },
+    "reported_ane_count": {
+      "value": 1,
+      "quality": {
+        "status": "ok",
+        "detail": "reported_property",
+        "native_error": null
+      },
+      "source": "IORegistry/ANEDriverRoot/DeviceProperties/ANEDevicePropertyNumANEs",
+      "unit": "reported_devices",
+      "time": {
+        "uptime_ns": "543633789581583",
+        "continuous_ns": "1608014695942291",
+        "wall_unix_ns": "1794696565007837000"
+      }
+    },
+    "devices": [
+      {
+        "registry_id": "4294968661",
+        "name": "H11ANE",
+        "reported_core_count": {
+          "value": 16,
+          "quality": {
+            "status": "ok",
+            "detail": "reported_property",
+            "native_error": null
+          },
+          "source": "IORegistry/H11ANE/DeviceProperties/ANEDevicePropertyNumANECores",
+          "unit": "reported_cores",
+          "time": {
+            "uptime_ns": "543633789581583",
+            "continuous_ns": "1608014695942291",
+            "wall_unix_ns": "1794696565007837000"
+          }
+        }
+      }
+    ]
+  },
+  "power": {
+    "registry_id": "4294968661",
+    "on": {
+      "value": false,
+      "quality": {
+        "status": "ok",
+        "detail": "reported_power_state",
+        "native_error": null
+      },
+      "source": "IOKit/IOPowerManagement/CurrentPowerState",
+      "unit": "boolean",
+      "time": {
+        "uptime_ns": "543633791117250",
+        "continuous_ns": "1608014697477958",
+        "wall_unix_ns": "1794696565009373000"
+      }
+    }
+  }
+}

@@ -63,21 +63,23 @@ struct SettingsPreferencesTests {
         let suite = "VitalsSettingsTests.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        for mask in 0..<8 {
+        for mask in 0..<16 {
             defaults.setVolatileDomain([
                 "menuBarCPU": mask & 1 != 0,
                 "menuBarRAM": mask & 2 != 0,
-                "menuBarGPU": mask & 4 != 0
+                "menuBarGPU": mask & 4 != 0,
+                "menuBarANE": mask & 8 != 0
             ], forName: UserDefaults.argumentDomain)
             let preferences = MenuBarPreferences(defaults: defaults)
             assert(preferences.cpu == (mask & 1 != 0 || mask == 0))
             assert(preferences.ram == (mask & 2 != 0))
             assert(preferences.gpu == (mask & 4 != 0))
-            assert(preferences.cpu || preferences.ram || preferences.gpu)
+            assert(preferences.ane == (mask & 8 != 0))
+            assert(preferences.cpu || preferences.ram || preferences.gpu || preferences.ane)
         }
         defaults.setVolatileDomain([:], forName: UserDefaults.argumentDomain)
         let preferences = MenuBarPreferences(defaults: defaults)
-        assert(preferences.cpu && preferences.ram && preferences.gpu)
+        assert(preferences.cpu && preferences.ram && preferences.gpu && !preferences.ane)
         let layout = DashboardConfig(namespace: "TEST", defaults: defaults)
         layout.reconcile(ids: ["a", "b", "c"])
         layout.moveDown(id: "a")

@@ -13,10 +13,12 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
     var statusItemCPU: NSStatusItem?
     var statusItemRAM: NSStatusItem?
     var statusItemGPU: NSStatusItem?
+    var statusItemANE: NSStatusItem?
     var vm = SystemViewModel()
     var popoverCPU = NSPopover()
     var popoverRAM = NSPopover()
     var popoverGPU = NSPopover()
+    var popoverANE = NSPopover()
     private lazy var cpuResizeAnimator = PopoverResizeAnimator(popover: popoverCPU)
     private lazy var ramResizeAnimator = PopoverResizeAnimator(popover: popoverRAM)
     private var subscriptions: [MenuBarModule: AnyCancellable] = [:]
@@ -76,6 +78,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         popoverCPU.delegate = self
         popoverRAM.delegate = self
         popoverGPU.delegate = self
+        popoverANE.delegate = self
+        popoverANE.contentSize = NSSize(width: 360, height: 600)
+        popoverANE.behavior = .transient
         popoverCPU.contentSize = NSSize(width: 360, height: 540)
         popoverCPU.behavior = .transient
         popoverRAM.contentSize = NSSize(width: 360, height: 540)
@@ -111,7 +116,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
                 // Popover windows can also be titled; identify them by ownership.
                 var ancestor: NSWindow? = window
                 while let current = ancestor {
-                    if [self.popoverCPU, self.popoverRAM, self.popoverGPU].contains(where: {
+                    if [self.popoverCPU, self.popoverRAM, self.popoverGPU, self.popoverANE].contains(where: {
                         $0.isShown && $0.contentViewController?.view.window === current
                     }) { return }
                     ancestor = current.parent
@@ -203,6 +208,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
                          action: #selector(toggleRAMPopover), popover: popoverRAM)
         updateStatusItem(&statusItemGPU, enabled: preferences.gpu, module: MenuBarModule.gpu,
                          action: #selector(toggleGPUPopover), popover: popoverGPU)
+        updateStatusItem(&statusItemANE, enabled: preferences.ane, module: .ane,
+                         action: #selector(toggleANEPopover), popover: popoverANE)
     }
 
     private func updateStatusItem(_ item: inout NSStatusItem?, enabled: Bool, module: MenuBarModule,
@@ -217,16 +224,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         }
         guard item == nil else { return }
         let statusItem = NSStatusBar.system.statusItem(withLength: 36)
-        let metric: MenuBarMetric
-        switch module {
-            case .cpu:
-                metric = vm.menuBarMetrics.cpu
-            case .ram:
-                metric = vm.menuBarMetrics.ram
-            case .gpu:
-                metric = vm.menuBarMetrics.gpu
-        }
-
         guard let button = statusItem.button else {
             NSStatusBar.system.removeStatusItem(statusItem)
             return
@@ -236,6 +233,25 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         button.target = self
         button.toolTip = module.title
         button.imagePosition = .imageOnly
+
+        if module == .ane {
+            button.title = "ANE"
+            button.imagePosition = .noImage
+            button.setAccessibilityLabel("Apple Neural Engine")
+            item = statusItem
+            return
+        }
+        let metric: MenuBarMetric
+        switch module {
+            case .cpu:
+                metric = vm.menuBarMetrics.cpu
+            case .ram:
+                metric = vm.menuBarMetrics.ram
+            case .gpu:
+                metric = vm.menuBarMetrics.gpu
+            case .ane:
+                return
+        }
 
         subscriptions[module] = metric.$value
             .sink { [weak button] percent in
@@ -342,20 +358,44 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         }
     }
 
+    @objc func toggleANEPopover() {
+        if popoverANE.isShown { popoverANE.performClose(nil); return }
+        closePopovers(except: popoverANE)
+        let controller = NSHostingController(rootView:
+            LocalizedRoot(langManager: langManager) {
+                ANEView(model: self.vm.ane, onSizeChange: { [weak popover = self.popoverANE] size in
+                    popover?.contentSize = size
+                })
+                    .environmentObject(self.updateChecker)
+            }
+        )
+        controller.sizingOptions = []
+        popoverANE.contentViewController = controller
+        if let button = statusItemANE?.button {
+            vm.setPopoverVisible(true, module: "ANE")
+            popoverANE.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            if let window = controller.view.window {
+                window.level = .statusBar
+                window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+            }
+        }
+    }
+
     private func closePopovers(except retainedPopover: NSPopover? = nil) {
-        for popover in [popoverCPU, popoverRAM, popoverGPU] where popover !== retainedPopover {
+        for popover in [popoverCPU, popoverRAM, popoverGPU, popoverANE] where popover !== retainedPopover {
             if popover.isShown { popover.close() }
         }
     }
 
     func popoverWillClose(_ notification: Notification) {
+        if notification.object as? NSPopover === popoverANE { vm.setPopoverVisible(false, module: "ANE") }
         if notification.object as? NSPopover === popoverCPU { cpuResizeAnimator.cancel() }
         if notification.object as? NSPopover === popoverRAM { ramResizeAnimator.cancel() }
     }
 
     func popoverDidClose(_ notification: Notification) {
         guard let popover = notification.object as? NSPopover else { return }
-        let module = popover === popoverCPU ? "CPU" : popover === popoverRAM ? "RAM" : "GPU"
+        let module = popover === popoverCPU ? "CPU" : popover === popoverRAM ? "RAM" : popover === popoverANE ? "ANE" : "GPU"
         vm.setPopoverVisible(false, module: module)
         // Tear down after AppKit finishes handling the close notification.
         DispatchQueue.main.async { [weak popover] in
@@ -376,6 +416,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         cpuResizeAnimator.cancel()
         ramResizeAnimator.cancel()
         automaticUpdateScheduler.stop()
+        if popoverANE.isShown { vm.ane.stop() }
     }
 
     private func updateAutomaticUpdatePreferences() {

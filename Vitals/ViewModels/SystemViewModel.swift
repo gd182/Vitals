@@ -170,7 +170,13 @@ final class SystemViewModel: @MainActor ObservableObject {
     }
 
     private let monitorWorker = MonitorWorker()
+    lazy var ane: ANEPanelModel = {
+        let model = ANEPanelModel(session: ANEMonitorSession(queue: monitorWorker.queue, rawSink: aneSnapshotSink), defaults: defaults)
+        model.onSchedulingChange = { [weak self] in self?.startTimer() }
+        return model
+    }()
     private let defaults: UserDefaults
+    private let aneSnapshotSink: (@Sendable (UUID, Data) -> Void)?
     private var preferences: MonitoringPreferences
     private var timer: Timer?
     private var intervalObserver: NSObjectProtocol?
@@ -178,6 +184,7 @@ final class SystemViewModel: @MainActor ObservableObject {
     private var visiblePopovers: Set<String> = []
     private var isSleeping = false
     private var sampleInFlight = false
+    private var lastSystemSample: TimeInterval?
     private var timerInterval: TimeInterval?
     private var lastCPUProcessRead: TimeInterval?
     private var lastRAMProcessRead: TimeInterval?
@@ -197,8 +204,9 @@ final class SystemViewModel: @MainActor ObservableObject {
         memoryPressure = .unknown
     }
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, aneSnapshotSink: (@Sendable (UUID, Data) -> Void)? = nil) {
         self.defaults = defaults
+        self.aneSnapshotSink = aneSnapshotSink
         preferences = MonitoringPreferences(defaults: defaults)
         applyPreferences()
         // These observers deliver on .main; preserve synchronous actor-isolated handling.
@@ -236,6 +244,7 @@ final class SystemViewModel: @MainActor ObservableObject {
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.isSleeping = true
+                if self?.visiblePopovers.contains("ANE") == true { self?.ane.willSleep() }
                 self?.invalidateRAMDetails()
                 self?.timer?.invalidate()
                 self?.resetWarmupTimer()
@@ -251,6 +260,7 @@ final class SystemViewModel: @MainActor ObservableObject {
                     return
                 }
                 self.isSleeping = false
+                if self.visiblePopovers.contains("ANE") { self.ane.didWake() }
                 self.lastCPUProcessRead = nil
                 self.lastRAMProcessRead = nil
                 self.lastTemperatureRead = nil
@@ -277,6 +287,7 @@ final class SystemViewModel: @MainActor ObservableObject {
     func setPopoverVisible(_ visible: Bool, module: String) {
         let wasVisible = visiblePopovers.contains(module)
         if visible { visiblePopovers.insert(module) } else { visiblePopovers.remove(module) }
+        if module == "ANE", wasVisible != visible { ane.setVisible(visible) }
         if module == "RAM", wasVisible != visible { invalidateRAMDetails() }
         if !visible {
             switch module {
@@ -298,7 +309,8 @@ final class SystemViewModel: @MainActor ObservableObject {
 
     private func startTimer() {
         guard !isSleeping else { return }
-        let interval = visiblePopovers.isEmpty ? preferences.backgroundInterval : preferences.foregroundInterval
+        var interval = visiblePopovers.isEmpty ? preferences.backgroundInterval : preferences.foregroundInterval
+        if visiblePopovers.contains("ANE") && ane.running { interval = min(interval, ane.pollInterval.seconds) }
         guard interval != timerInterval else { return }
         timer?.invalidate()
         timerInterval = interval
@@ -306,7 +318,9 @@ final class SystemViewModel: @MainActor ObservableObject {
         let nextTimer = Timer(timeInterval: interval, repeats: true) {
             [weak self] _ in
                 MainActor.assumeIsolated {
-                    self?.sample()
+                    guard let self else { return }
+                    if self.visiblePopovers.contains("ANE") { self.ane.tick() }
+                    self.sample(force: false)
                 }
         }
         nextTimer.tolerance = min(0.5, interval * 0.1)
@@ -314,11 +328,15 @@ final class SystemViewModel: @MainActor ObservableObject {
         timer = nextTimer
     }
 
-    private func sample() {
+    private func sample(force: Bool = true) {
         // All scheduling and UI state is read on the main thread; the worker receives a fixed request.
         guard !isSleeping, !sampleInFlight else { return }
-        sampleInFlight = true
         let now = ProcessInfo.processInfo.systemUptime
+        let systemInterval = visiblePopovers.isEmpty ? preferences.backgroundInterval : preferences.foregroundInterval
+        if !force, let timerInterval, timerInterval < systemInterval,
+           let lastSystemSample, now - lastSystemSample < systemInterval { return }
+        lastSystemSample = now
+        sampleInFlight = true
         let timestamp = Date()
         func isDue(_ last: TimeInterval?, interval: TimeInterval) -> Bool {
             last.map { now - $0 >= interval } ?? true

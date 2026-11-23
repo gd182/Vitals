@@ -78,7 +78,7 @@ struct PopoverSmokeTests {
             defaults.set(360, forKey: "panelWidth")
             defaults.set(true, forKey: "panelCompact")
         })]
-        let modules: [(String, [DashboardBlock])] = [("CPU", CPUView().blocks), ("RAM", RAMView().blocks), ("GPU", GPUView().blocks)]
+        let modules: [(String, [DashboardBlock])] = [("CPU", CPUView().blocks), ("RAM", RAMView().blocks), ("GPU", GPUView().blocks), ("ANE", ANEView(model: vm.ane).blocks)]
         for (module, blocks) in modules {
             let cases = blocks.filter(\.hasSettings).flatMap { block in
                 block.id.hasSuffix("indicators") ? [(block, false), (block, true)] : [(block, false)]
@@ -157,7 +157,7 @@ struct PopoverSmokeTests {
         steps.append((0.1, {
             defaults.removePersistentDomain(forName: suite)
             UserDefaults.standard.setVolatileDomain(savedArguments, forName: UserDefaults.argumentDomain)
-            print("CPU/RAM/GPU indicator and chart settings open only in customization; local indicator resets share preferences")
+            print("CPU/RAM/GPU/ANE indicator and chart settings open only in customization; local indicator resets share preferences")
         }))
         return steps
     }
@@ -1553,7 +1553,7 @@ struct PopoverSmokeTests {
             delegate.setupWindow?.close()
         }))
         steps.append((0.2, {
-            overrideDefaults(["menuBarRAM": false, "menuBarGPU": false])
+            overrideDefaults(["menuBarRAM": false, "menuBarGPU": false, "menuBarANE": false])
         }))
         steps.append((0.3, {
             assert(delegate.statusItemCPU != nil)
@@ -1562,7 +1562,7 @@ struct PopoverSmokeTests {
         }))
         steps.append((0.3, {
             assert(delegate.statusItemCPU != nil)
-            overrideDefaults(["menuBarCPU": true, "menuBarRAM": true, "menuBarGPU": true])
+            overrideDefaults(["menuBarCPU": true, "menuBarRAM": true, "menuBarGPU": true, "menuBarANE": true])
             delegate.showSetup()
         }))
         steps.append((0.5, {

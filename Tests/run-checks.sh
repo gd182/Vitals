@@ -65,12 +65,22 @@ xcrun clang++ "${cxx_flags[@]}" -O2 -I Vitals/Core Tests/CoreMetricsTests.cpp \
     -framework IOKit -framework CoreFoundation -o "$check_dir/vitals-core-metrics-tests"
 "$check_dir/vitals-core-metrics-tests"
 
+ane_objects=()
+for name in Monitor JSON Bridge; do
+    xcrun clang++ "${cxx_flags[@]}" -O2 -I Vitals/Core/ANEMonitorCore/include \
+        -c "Vitals/Core/ANEMonitorCore/src/$name.cpp" -o "$check_dir/ane-$name.o"
+    ane_objects+=("$check_dir/ane-$name.o")
+done
+
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
+    -I Vitals/Core/ANEMonitorCore/include \
     Tests/MonitoringTests.swift Vitals/Models/MonitoringPreferences.swift \
+    Vitals/Services/ANE/*.swift Vitals/Models/ANEHistory.swift Vitals/ViewModels/ANEPanelModel.swift \
     Vitals/Models/ProcessUsage.swift Vitals/Models/UsageColorScale.swift Vitals/Utils/CircularBuffer.swift \
     Vitals/Utils/HistoryData.swift Vitals/ViewModels/SystemViewModel.swift \
     Vitals/Services/MonitorWorker.swift \
     Vitals/Models/ProcessListState.swift \
+    "${ane_objects[@]}" -Xlinker -lc++ -framework IOKit -framework CoreFoundation \
     -o "$check_dir/monitoring-tests"
 "$check_dir/monitoring-tests"
 
@@ -119,12 +129,12 @@ xcrun swiftc -swift-version 5 -Onone \
 xcodebuild -quiet -project Vitals.xcodeproj -scheme Vitals -testPlan Vitals \
     -configuration Debug -destination "platform=macOS,arch=$machine_arch" \
     -derivedDataPath "$check_dir/native-tests" \
-    -only-testing:VitalsTests CODE_SIGNING_ALLOWED=NO test
+    -only-testing:VitalsTests SWIFT_EMIT_LOC_STRINGS=NO CODE_SIGNING_ALLOWED=NO test
 
 if [[ "${1:-}" == "--ui" ]]; then
     xcodebuild -quiet -project Vitals.xcodeproj -scheme Vitals -configuration Release \
         -destination "platform=macOS,arch=$machine_arch" \
-        -derivedDataPath "$check_dir/build" CODE_SIGNING_ALLOWED=NO build
+        -derivedDataPath "$check_dir/build" SWIFT_EMIT_LOC_STRINGS=NO CODE_SIGNING_ALLOWED=NO build
     cp -R "$check_dir/build/Build/Products/Release/Vitals.app" "$check_dir/Smoke.app"
     /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier org.vitals.Smoke.$RANDOM" "$check_dir/Smoke.app/Contents/Info.plist"
     swift_sources=()
@@ -133,7 +143,7 @@ if [[ "${1:-}" == "--ui" ]]; then
     done < <(find Vitals -type f -name '*.swift' ! -name 'VitalsApp.swift')
     object_dir="$check_dir/build/Build/Intermediates.noindex/Vitals.build/Release/Vitals.build/Objects-normal/$machine_arch"
     native_objects=()
-    for name in SystemMonitor CPUStats MemoryStats GPUStats ProcessStats ProcessNames; do
+    for name in SystemMonitor CPUStats MemoryStats GPUStats ProcessStats ProcessNames Monitor JSON Bridge; do
         native_objects+=("$object_dir/$name.o")
     done
     package_products="$check_dir/build/Build/Products/Release"
@@ -143,12 +153,14 @@ if [[ "${1:-}" == "--ui" ]]; then
     done
     xcrun swiftc -swift-version 5 -Onone -target "$machine_arch-apple-macos14.6" \
         -default-isolation MainActor -module-cache-path "$check_dir/swift-cache" \
-        -I "$package_products" \
+        -I "$package_products" -I Vitals/Core/ANEMonitorCore/include \
         -import-objc-header Vitals/Bridge/SystemMonitor.h \
         Tests/PopoverSmokeTests.swift "${swift_sources[@]}" "${native_objects[@]}" "${package_objects[@]}" \
         -Xlinker -lc++ -framework IOKit -framework CoreFoundation \
         -o "$check_dir/Smoke.app/Contents/MacOS/Vitals"
     "$check_dir/Smoke.app/Contents/MacOS/Vitals" -updateInterval 0.5 -backgroundUpdateInterval 3 -hasCompletedSetup NO -menuBarCPU YES -menuBarRAM YES -menuBarGPU YES
 fi
+
+bash Tests/run-ane-checks.sh
 
 echo "Checks completed. Build artifacts: $check_dir"

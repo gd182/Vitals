@@ -1,0 +1,19 @@
+{
+  "source": "ANE Lab / ANEMonitorCore",
+  "baseline": "ANE Lab v34 IOKit reader and typed bridge, v35 architecture/firmware property names",
+  "sha256_before_adaptation": {
+    "src/Monitor.cpp": "0a2a55821958f3ed6f86a337e3d57cf6fee4889fd9c0675c46c9a21e1f5d1f22",
+    "src/JSON.cpp": "83ddb8a5a3a4f7db7e3655c7f80a54d5d35c59267a1b5803e7326562ca20002d",
+    "src/Bridge.cpp": "c8d506b3b9977bcf3f2c122dba045f8e94809b8cd2294f42507ff55ad9c23f0c",
+    "include/ANEMonitorCore/Monitor.hpp": "5ae4685c2dfdc0a8650a7df9f9a572acc256ba2dc10937d3c9d6ea4772ac49cb",
+    "include/ANEMonitorCore/MonitorC.h": "8923e6ff6b7837256d5f91c6148d4baf189d97b94b5fc1de24fc400c93a8bf88",
+    "include/module.modulemap": "e3fa1886c09737b61cc3f6a391a4462603c42b691dba64acd200cd5372a78677",
+    "swift/ANETelemetry.swift": "b762edcf7f60a55374da5ea66c6e28cb6c6a3c6f0cd8825b8dcaa9077a2fbaac",
+    "swift/ANEMonitorSession.swift": "da79a71c5c2b0099ef3a9eca045414f6c96f517cc5f81e47f630874ad4970bed"
+  },
+  "adaptations": [
+    "Keep only IOKit Power State and reported device/core counts, architecture and firmware",
+    "Vitals owns scheduling and one worker queue; only hardware discovery is cached",
+    "Remove raw telemetry, mode/privilege APIs and driver version diagnostics; derive power history once in Swift"
+  ]
+}

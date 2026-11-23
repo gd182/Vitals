@@ -1,6 +1,880 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "ANE / Neural Engine" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ANE / Neural Engine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ANE / Neural Engine"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ANE / Neural Engine"
+          }
+        }
+      }
+    },
+    "ane_access_denied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff verweigert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access denied"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступ запрещён"
+          }
+        }
+      }
+    },
+    "ane_architecture" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Architektur"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Architecture"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Архитектура"
+          }
+        }
+      }
+    },
+    "ane_available" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доступно"
+          }
+        }
+      }
+    },
+    "ane_core_count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeldete Kerne"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reported cores"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ядер по драйверу"
+          }
+        }
+      }
+    },
+    "ane_coverage_explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus gültigen Intervallen des gewählten Zeitraums berechnet. Mindestens 80 % Abdeckung erforderlich. Power On kann nach Berechnungsende bestehen bleiben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derived from valid intervals in the selected period. At least 80% coverage is required. Power On can persist after computation ends."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рассчитано по действительным интервалам выбранного периода. Нужно покрытие не менее 80%. Power On может сохраняться после вычислений."
+          }
+        }
+      }
+    },
+    "ane_device_count" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeldete ANE-Geräte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reported ANE devices"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройств ANE по драйверу"
+          }
+        }
+      }
+    },
+    "ane_firmware_loaded" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmware geladen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmware loaded"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прошивка загружена"
+          }
+        }
+      }
+    },
+    "ane_hardware" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hardwareinformationen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hardware information"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Аппаратная информация"
+          }
+        }
+      }
+    },
+    "ane_history_gaps" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schattiert: keine Messwerte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shaded: no samples"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Затемнение: нет измерений"
+          }
+        }
+      }
+    },
+    "ane_history_period" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlaufzeitraum"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History period"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Период истории"
+          }
+        }
+      }
+    },
+    "ane_insufficient_coverage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu wenige Messwerte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough samples"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недостаточно измерений"
+          }
+        }
+      }
+    },
+    "ane_interval_seconds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messintervall in Sekunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sampling interval in seconds"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Интервал измерений в секундах"
+          }
+        }
+      }
+    },
+    "ane_invalid_data" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültige Daten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Некорректные данные"
+          }
+        }
+      }
+    },
+    "ane_measurement_coverage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messabdeckung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measurement coverage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покрытие измерениями"
+          }
+        }
+      }
+    },
+    "ane_no" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет"
+          }
+        }
+      }
+    },
+    "ane_off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выключено"
+          }
+        }
+      }
+    },
+    "ane_on" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включено"
+          }
+        }
+      }
+    },
+    "ane_pause" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überwachung pausieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause monitoring"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановить мониторинг"
+          }
+        }
+      }
+    },
+    "ane_period_five_minutes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 Minuten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 minutes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 минут"
+          }
+        }
+      }
+    },
+    "ane_period_minute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 Sekunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 seconds"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "60 секунд"
+          }
+        }
+      }
+    },
+    "ane_power_explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vom Treiber gemeldeter Betriebszustand. Die ANE kann nach Berechnungen eingeschaltet bleiben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Driver-reported power state. On can persist after computations finish."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Состояние питания по данным драйвера. ANE может оставаться включённым после окончания вычислений."
+          }
+        }
+      }
+    },
+    "ane_power_history" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf des Energiezustands"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Power State History"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "История состояния питания"
+          }
+        }
+      }
+    },
+    "ane_power_on_share" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einschaltdauer"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Power Duty Cycle"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доля времени Power On"
+          }
+        }
+      }
+    },
+    "ane_power_on_time" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einschaltzeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Power On Time"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Время Power On"
+          }
+        }
+      }
+    },
+    "ane_power_state" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betriebszustand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Power State"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Состояние питания"
+          }
+        }
+      }
+    },
+    "ane_read_error" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lesefehler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading failed"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ошибка чтения"
+          }
+        }
+      }
+    },
+    "ane_rediscover" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf zurücksetzen und Geräte neu erkennen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset history and rediscover devices"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сбросить историю и обнаружить устройства заново"
+          }
+        }
+      }
+    },
+    "ane_seconds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "s"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "с"
+          }
+        }
+      }
+    },
+    "ane_settings" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ANE-Einstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ANE settings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки ANE"
+          }
+        }
+      }
+    },
+    "ane_sleeping" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhezustand"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleeping"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сон"
+          }
+        }
+      }
+    },
+    "ane_stale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veraltet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Out of date"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные устарели"
+          }
+        }
+      }
+    },
+    "ane_start" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überwachung starten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start monitoring"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать мониторинг"
+          }
+        }
+      }
+    },
+    "ane_stopped" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angehalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановлено"
+          }
+        }
+      }
+    },
+    "ane_unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недоступно"
+          }
+        }
+      }
+    },
+    "ane_update_interval" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisierungsintervall (s)"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update interval (s)"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Интервал обновления (с)"
+          }
+        }
+      }
+    },
+    "ane_warming_up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warten auf Messwert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for a sample"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ожидание измерения"
+          }
+        }
+      }
+    },
+    "ane_yes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Да"
+          }
+        }
+      }
+    },
     "appearance_charts" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22,122 +896,6 @@
             "value" : "Графики"
           }
         }
-      }
-    },
-    "chart_color_mode" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagrammfarben"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chart colors"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цвета графика"
-          }
-        }
-      }
-    },
-    "chart_show_grid" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gestricheltes Raster anzeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show dashed grid"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показывать пунктирную сетку"
-          }
-        }
-      }
-    },
-    "chart_show_scale" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prozentskala anzeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show percentage scale"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Показывать шкалу процентов"
-          }
-        }
-      }
-    },
-    "indicator_color_mode" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Farbmodus für alle Anzeigen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Color mode for all indicators"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Режим цвета для всех индикаторов"
-          }
-        }
-      }
-    },
-    "indicator_color_mode_thresholds" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Nach Schwellenwerten" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "By thresholds" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "По порогам" } }
-      }
-    },
-    "indicator_color_mode_accent" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Einfarbig" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Single color" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Одним цветом" } }
-      }
-    },
-    "indicator_color_mode_help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Verwendet die Akzentfarbe oder die Auslastungspalette entsprechend den Schwellenwerten. Gilt für die kreisförmigen CPU-, RAM- und GPU-Anzeigen." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use the accent color or the usage palette according to thresholds. Applies to circular CPU, RAM and GPU indicators." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Использует цвет акцента или палитру нагрузки в зависимости от порогов. Применяется к круглым индикаторам CPU, RAM и GPU." } }
       }
     },
     "appearance_colors" : {
@@ -393,6 +1151,29 @@
         }
       }
     },
+    "chart_color_mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagrammfarben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chart colors"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цвета графика"
+          }
+        }
+      }
+    },
     "chart_fill" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -458,6 +1239,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Толщина линии"
+          }
+        }
+      }
+    },
+    "chart_show_grid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestricheltes Raster anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show dashed grid"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать пунктирную сетку"
+          }
+        }
+      }
+    },
+    "chart_show_scale" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prozentskala anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show percentage scale"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать шкалу процентов"
           }
         }
       }
@@ -594,6 +1421,75 @@
       "comment" : "A toggle for enabling the GPU in the menu bar settings.",
       "isCommentAutoGenerated" : true
     },
+    "gpu_data_invalid" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ungültiger Messwert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid measurement"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Некорректное измерение"
+          }
+        }
+      }
+    },
+    "gpu_data_read_failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten konnten nicht gelesen werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read data"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось получить данные"
+          }
+        }
+      }
+    },
+    "gpu_data_unavailable" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Daten verfügbar"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные недоступны"
+          }
+        }
+      }
+    },
     "gpu_label_render" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -663,20 +1559,280 @@
         }
       }
     },
+    "gpu_memory_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speicher für Grafikdaten. Auf Macs mit Apple silicon zeigt „Gesamt“ den RAM des Computers, den CPU und GPU gemeinsam nutzen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memory for graphics data. On Macs with Apple silicon, Total shows the computer's RAM shared by the CPU and GPU."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Память для графических данных. На Mac с Apple silicon «Всего» показывает общую RAM компьютера, которой пользуются CPU и GPU."
+          }
+        }
+      }
+    },
+    "gpu_memory_title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU-Speicher"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPU memory"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Память GPU"
+          }
+        }
+      }
+    },
+    "gpu_neural_engine_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auslastung der Apple Neural Engine, eines Beschleunigers für maschinelles Lernen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity of the Apple Neural Engine, an accelerator for machine-learning tasks."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Занятость Apple Neural Engine — ускорителя задач машинного обучения."
+          }
+        }
+      }
+    },
+    "gpu_renderer_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auslastung des GPU-Bereichs, der das Bild zeichnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity of the part of the GPU that draws the image."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Занятость части GPU, которая отрисовывает изображение."
+          }
+        }
+      }
+    },
+    "gpu_tiler_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auslastung des GPU-Bereichs, der die Geometrie einer Szene zum Zeichnen vorbereitet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity of the part of the GPU that prepares scene geometry for drawing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Занятость части GPU, которая подготавливает объекты сцены к отрисовке."
+          }
+        }
+      }
+    },
+    "gpu_utilization_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auslastung des Grafikprozessors bei Grafikaufgaben und Berechnungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphics processor activity during graphics work and computing."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Занятость графического процессора при работе с графикой и выполнении вычислений."
+          }
+        }
+      }
+    },
+    "indicator_color_mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbmodus für alle Anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Color mode for all indicators"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Режим цвета для всех индикаторов"
+          }
+        }
+      }
+    },
+    "indicator_color_mode_accent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einfarbig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Single color"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одним цветом"
+          }
+        }
+      }
+    },
+    "indicator_color_mode_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwendet die Akzentfarbe oder die Auslastungspalette entsprechend den Schwellenwerten. Gilt für die kreisförmigen CPU-, RAM- und GPU-Anzeigen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use the accent color or the usage palette according to thresholds. Applies to circular CPU, RAM and GPU indicators."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использует цвет акцента или палитру нагрузки в зависимости от порогов. Применяется к круглым индикаторам CPU, RAM и GPU."
+          }
+        }
+      }
+    },
+    "indicator_color_mode_thresholds" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Schwellenwerten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By thresholds"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По порогам"
+          }
+        }
+      }
+    },
     "indicator_cpu_temperature" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "CPU-Temperatur" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "CPU temperature" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Температура CPU" } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU-Temperatur"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU temperature"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Температура CPU"
+          }
+        }
       }
     },
     "indicator_cpu_usage" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "CPU-Auslastung" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "CPU usage" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Загрузка CPU" } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU-Auslastung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CPU usage"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Загрузка CPU"
+          }
+        }
       }
     },
     "indicator_style" : {
@@ -746,94 +1902,6 @@
             "value" : "Значение"
           }
         }
-      }
-    },
-    "metric_explanation" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Erklärung" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Explanation" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пояснение" } }
-      }
-    },
-    "metric_explanation_close" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Erklärung schließen" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close explanation" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Закрыть пояснение" } }
-      }
-    },
-    "gpu_utilization_help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auslastung des Grafikprozessors bei Grafikaufgaben und Berechnungen." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Graphics processor activity during graphics work and computing." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Занятость графического процессора при работе с графикой и выполнении вычислений." } }
-      }
-    },
-    "gpu_renderer_help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auslastung des GPU-Bereichs, der das Bild zeichnet." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Activity of the part of the GPU that draws the image." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Занятость части GPU, которая отрисовывает изображение." } }
-      }
-    },
-    "gpu_tiler_help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auslastung des GPU-Bereichs, der die Geometrie einer Szene zum Zeichnen vorbereitet." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Activity of the part of the GPU that prepares scene geometry for drawing." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Занятость части GPU, которая подготавливает объекты сцены к отрисовке." } }
-      }
-    },
-    "gpu_neural_engine_help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Auslastung der Apple Neural Engine, eines Beschleunigers für maschinelles Lernen." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Activity of the Apple Neural Engine, an accelerator for machine-learning tasks." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Занятость Apple Neural Engine — ускорителя задач машинного обучения." } }
-      }
-    },
-    "gpu_data_unavailable" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No data available" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Данные недоступны" } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine Daten verfügbar" } }
-      }
-    },
-    "gpu_data_read_failed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not read data" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Не удалось получить данные" } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Daten konnten nicht gelesen werden" } }
-      }
-    },
-    "gpu_data_invalid" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Invalid measurement" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Некорректное измерение" } },
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Ungültiger Messwert" } }
-      }
-    },
-    "gpu_memory_title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "GPU-Speicher" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "GPU memory" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Память GPU" } }
-      }
-    },
-    "gpu_memory_help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Speicher für Grafikdaten. Auf Macs mit Apple silicon zeigt „Gesamt“ den RAM des Computers, den CPU und GPU gemeinsam nutzen." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Memory for graphics data. On Macs with Apple silicon, Total shows the computer's RAM shared by the CPU and GPU." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Память для графических данных. На Mac с Apple silicon «Всего» показывает общую RAM компьютера, которой пользуются CPU и GPU." } }
       }
     },
     "memory_free" : {
@@ -1066,6 +2134,52 @@
         }
       }
     },
+    "metric_explanation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erklärung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explanation"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пояснение"
+          }
+        }
+      }
+    },
+    "metric_explanation_close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erklärung schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close explanation"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть пояснение"
+          }
+        }
+      }
+    },
     "N/A" : {
       "comment" : "A placeholder text that can be displayed when a value is not available.",
       "isCommentAutoGenerated" : true
@@ -1077,9 +2191,24 @@
     "panel_block_settings" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Blockeinstellungen" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Block settings" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Настройки блока" } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blockeinstellungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block settings"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Настройки блока"
+          }
+        }
       }
     },
     "panel_chart_settings" : {
@@ -1450,6 +2579,29 @@
         }
       }
     },
+    "process_visible_rows" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximal sichtbare Prozesszeilen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum visible process rows"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Максимум видимых строк процессов"
+          }
+        }
+      }
+    },
     "RAM" : {
       "comment" : "Label for the RAM indicator.",
       "isCommentAutoGenerated" : true,
@@ -1462,6 +2614,98 @@
         }
       },
       "shouldTranslate" : false
+    },
+    "ram_repeat_indicator_values" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belegten und gesamten Speicher in Details anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show used and total memory in details"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать занятый и полный объём в подробностях"
+          }
+        }
+      }
+    },
+    "ram_repeat_indicator_values_help" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Werte erscheinen auch in der numerischen Anzeige. Ist die Anzeige ausgeblendet oder als Ring dargestellt, bleiben die Detailzeilen sichtbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "These values also appear in the numeric indicator. When the indicator is hidden or uses a ring, the detail rows remain visible."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В числовом режиме эти объёмы уже показаны в индикаторе. Если индикатор скрыт или выбран круговой режим, строки в подробностях остаются видимыми."
+          }
+        }
+      }
+    },
+    "settings_app_build" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Номер сборки"
+          }
+        }
+      }
+    },
+    "settings_app_version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-Version"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App version"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Версия приложения"
+          }
+        }
+      }
     },
     "settings_background_interval" : {
       "extractionState" : "manual",
@@ -1624,6 +2868,29 @@
         }
       }
     },
+    "settings_quit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitals beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit Vitals"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выйти из Vitals"
+          }
+        }
+      }
+    },
     "settings_sampling" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1760,53 +3027,6 @@
             "value" : "Опрос температуры, минимальный интервал"
           }
         }
-      }
-    },
-    "process_visible_rows" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maximal sichtbare Prozesszeilen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maximum visible process rows"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Максимум видимых строк процессов"
-          }
-        }
-      }
-    },
-    "settings_quit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Vitals beenden" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Quit Vitals" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Выйти из Vitals" } }
-      }
-    },
-    "settings_app_version" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "App-Version" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "App version" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Версия приложения" } }
-      }
-    },
-    "settings_app_build" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Build" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Build" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Номер сборки" } }
       }
     },
     "settings_theme" : {
@@ -2223,6 +3443,29 @@
         }
       }
     },
+    "updates_check_interval" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfintervall"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check frequency"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Периодичность проверки"
+          }
+        }
+      }
+    },
     "updates_checking" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2292,36 +3535,142 @@
         }
       }
     },
-    "updates_release_notes" : {
+    "updates_interval_daily" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Was ist neu" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "What's new" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Что нового" } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle 24 Stunden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every 24 hours"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раз в сутки"
+          }
+        }
+      }
+    },
+    "updates_interval_monthly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Monat"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every month"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раз в месяц"
+          }
+        }
+      }
+    },
+    "updates_interval_weekly" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle 7 Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every 7 days"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Раз в неделю"
+          }
+        }
+      }
+    },
+    "updates_last_successful_check" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte erfolgreiche Prüfung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last successful check"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Последняя успешная проверка"
+          }
+        }
       }
     },
     "updates_no_release_notes" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Keine Versionshinweise vorhanden" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "No release notes available" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Описание изменений отсутствует" } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Versionshinweise vorhanden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No release notes available"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Описание изменений отсутствует"
+          }
+        }
       }
     },
-    "updates_release_notes_close" : {
+    "updates_no_successful_check" : {
       "extractionState" : "manual",
       "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Versionshinweise schließen" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close release notes" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Закрыть описание изменений" } }
-      }
-    },
-    "updates_skip_version" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Version überspringen" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Skip this version" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Пропустить эту версию" } }
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None yet"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ещё не было"
+          }
+        }
       }
     },
     "updates_open_release" : {
@@ -2343,6 +3692,75 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть релиз"
+          }
+        }
+      }
+    },
+    "updates_release_notes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was ist neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's new"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что нового"
+          }
+        }
+      }
+    },
+    "updates_release_notes_close" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versionshinweise schließen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close release notes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закрыть описание изменений"
+          }
+        }
+      }
+    },
+    "updates_skip_version" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version überspringen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip this version"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропустить эту версию"
           }
         }
       }
@@ -2412,160 +3830,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Норма"
-          }
-        }
-      }
-    },
-    "ram_repeat_indicator_values" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Belegten und gesamten Speicher in Details anzeigen" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show used and total memory in details" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Показывать занятый и полный объём в подробностях" } }
-      }
-    },
-    "ram_repeat_indicator_values_help" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : { "stringUnit" : { "state" : "translated", "value" : "Diese Werte erscheinen auch in der numerischen Anzeige. Ist die Anzeige ausgeblendet oder als Ring dargestellt, bleiben die Detailzeilen sichtbar." } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "These values also appear in the numeric indicator. When the indicator is hidden or uses a ring, the detail rows remain visible." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "В числовом режиме эти объёмы уже показаны в индикаторе. Если индикатор скрыт или выбран круговой режим, строки в подробностях остаются видимыми." } }
-      }
-    },
-    "updates_last_successful_check" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Letzte erfolgreiche Prüfung"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Last successful check"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последняя успешная проверка"
-          }
-        }
-      }
-    },
-    "updates_no_successful_check" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noch keine"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "None yet"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ещё не было"
-          }
-        }
-      }
-    },
-    "updates_check_interval" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prüfintervall"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Check frequency"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Периодичность проверки"
-          }
-        }
-      }
-    },
-    "updates_interval_daily" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle 24 Stunden"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every 24 hours"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Раз в сутки"
-          }
-        }
-      }
-    },
-    "updates_interval_weekly" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alle 7 Tage"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every 7 days"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Раз в неделю"
-          }
-        }
-      }
-    },
-    "updates_interval_monthly" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeden Monat"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every month"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Раз в месяц"
           }
         }
       }

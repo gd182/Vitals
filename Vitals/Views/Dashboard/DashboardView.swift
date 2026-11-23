@@ -141,6 +141,9 @@ struct DashboardView: View {
     @ViewBuilder
     func blockView(for content: BlockContent) -> some View {
         switch content {
+        case .aneState(let model): ANEStateView(model: model)
+        case .aneDetails(let model): ANEDetailsView(model: model)
+        case .aneHistory(let model): ANEPowerHistoryView(model: model)
         case .cpuIndicators: CPUIndicatorsView()
         case .cpuDetails: CPUDetailsView()
         case .cpuChart(let namespace): ChartView(namespace: namespace, history: \.cpuHistory)
@@ -161,6 +164,8 @@ struct DashboardView: View {
     @ViewBuilder
     func settingsView(for content: BlockContent) -> some View {
         switch content {
+        case .aneState(let model): ANESettingsView(model: model)
+        case .aneHistory(let model): ANESettingsView(model: model, history: true)
         case .cpuIndicators:
             IndicatorSettingsView(module: .cpu)
         case .ramIndicators:

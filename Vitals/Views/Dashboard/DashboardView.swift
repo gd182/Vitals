@@ -39,7 +39,7 @@ struct DashboardView: View {
                 if updateChecker.availableRelease != nil {
                     Button {
                         NotificationCenter.default.post(
-                            name: Notification.Name("VitalsShowReleaseNotes"),
+                            name: .vitalsShowReleaseNotes,
                             object: nil
                         )
                     } label: {

@@ -5,7 +5,7 @@
 //  Created by gd182 on 18/15/26.
 //
 
-enum MenuBarModule: Hashable {
+nonisolated enum MenuBarModule: Hashable {
     case cpu
     case ram
     case gpu

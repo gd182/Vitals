@@ -94,7 +94,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
                 self?.updateMenuBar()
                 self?.updateAutomaticUpdatePreferences()
             }
-        setupObserver = NotificationCenter.default.publisher(for: .init("VitalsShowSetup"))
+        setupObserver = NotificationCenter.default.publisher(for: .vitalsShowSetup)
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in self?.showSetup() }
         workspaceNotificationCenter.publisher(for: NSWorkspace.didActivateApplicationNotification)
@@ -126,7 +126,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
                 }
             }
             .store(in: &lifecycleObservers)
-            NotificationCenter.default.publisher(for: .init("VitalsShowReleaseNotes"))
+            NotificationCenter.default.publisher(for: .vitalsShowReleaseNotes)
                 .receive(on: RunLoop.main)
                 .sink { [weak self] _ in
                     self?.showReleaseNotes()
@@ -235,7 +235,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         button.imagePosition = .imageOnly
 
         if module == .ane {
-            button.title = "ANE"
+            button.title = module.title
             button.imagePosition = .noImage
             button.setAccessibilityLabel("Apple Neural Engine")
             item = statusItem
@@ -290,7 +290,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
             controller.sizingOptions = []
             popoverCPU.contentViewController = controller
             if let button = statusItemCPU?.button {
-                vm.setPopoverVisible(true, module: "CPU")
+                vm.setPopoverVisible(true, module: .cpu)
                 popoverCPU.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
                 if let popoverWindow = popoverCPU.contentViewController?.view.window {
                     popoverWindow.level = .statusBar
@@ -319,7 +319,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
             controller.sizingOptions = []
             popoverRAM.contentViewController = controller
             if let button = statusItemRAM?.button {
-                vm.setPopoverVisible(true, module: "RAM")
+                vm.setPopoverVisible(true, module: .ram)
                 popoverRAM.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
                 if let popoverWindow = popoverRAM.contentViewController?.view.window {
                     popoverWindow.level = .statusBar
@@ -348,7 +348,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
             controller.sizingOptions = [.preferredContentSize]
             popoverGPU.contentViewController = controller
             if let button = statusItemGPU?.button {
-                vm.setPopoverVisible(true, module: "GPU")
+                vm.setPopoverVisible(true, module: .gpu)
                 popoverGPU.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
                 if let popoverWindow = popoverGPU.contentViewController?.view.window {
                     popoverWindow.level = .statusBar
@@ -372,7 +372,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         controller.sizingOptions = []
         popoverANE.contentViewController = controller
         if let button = statusItemANE?.button {
-            vm.setPopoverVisible(true, module: "ANE")
+            vm.setPopoverVisible(true, module: .ane)
             popoverANE.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             if let window = controller.view.window {
                 window.level = .statusBar
@@ -388,14 +388,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
     }
 
     func popoverWillClose(_ notification: Notification) {
-        if notification.object as? NSPopover === popoverANE { vm.setPopoverVisible(false, module: "ANE") }
+        if notification.object as? NSPopover === popoverANE { vm.setPopoverVisible(false, module: .ane) }
         if notification.object as? NSPopover === popoverCPU { cpuResizeAnimator.cancel() }
         if notification.object as? NSPopover === popoverRAM { ramResizeAnimator.cancel() }
     }
 
     func popoverDidClose(_ notification: Notification) {
         guard let popover = notification.object as? NSPopover else { return }
-        let module = popover === popoverCPU ? "CPU" : popover === popoverRAM ? "RAM" : popover === popoverANE ? "ANE" : "GPU"
+        let module: MenuBarModule = popover === popoverCPU ? .cpu : popover === popoverRAM ? .ram : popover === popoverANE ? .ane : .gpu
         vm.setPopoverVisible(false, module: module)
         // Tear down after AppKit finishes handling the close notification.
         DispatchQueue.main.async { [weak popover] in

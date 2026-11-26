@@ -822,7 +822,7 @@ struct PopoverSmokeTests {
         var checkFinished = false
         var task: Task<Void, Never>?
         func openNotes() {
-            NotificationCenter.default.post(name: .init("VitalsShowReleaseNotes"), object: nil)
+            NotificationCenter.default.post(name: .vitalsShowReleaseNotes, object: nil)
         }
         var steps: [(Double, @MainActor () -> Void)] = [
             (0.1, {

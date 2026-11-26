@@ -208,7 +208,7 @@ final class SystemViewModel: @MainActor ObservableObject {
     private var timer: Timer?
     private var intervalObserver: NSObjectProtocol?
     private var sleepObservers: [NSObjectProtocol] = []
-    private var visiblePopovers: Set<String> = []
+    private var visiblePopovers: Set<MenuBarModule> = []
     private var isSleeping = false
     private var sampleInFlight = false
     private var lastSystemSample: TimeInterval?
@@ -261,7 +261,7 @@ final class SystemViewModel: @MainActor ObservableObject {
                 }
                 self.applyPreferences()
                 self.startTimer()
-                if (swapChanged || pressureChanged), self.visiblePopovers.contains("RAM"),
+                if (swapChanged || pressureChanged), self.visiblePopovers.contains(.ram),
                    next.ramDetailsVisible, next.ramShowSwap || next.ramShowMemoryPressure {
                     self.requestProcessSample()
                 }
@@ -279,7 +279,7 @@ final class SystemViewModel: @MainActor ObservableObject {
             MainActor.assumeIsolated {
                 self?.isSleeping = true
                 self?.processAccess.disconnect()
-                if self?.visiblePopovers.contains("ANE") == true { self?.ane.willSleep() }
+                if self?.visiblePopovers.contains(.ane) == true { self?.ane.willSleep() }
                 self?.invalidateRAMDetails()
                 self?.timer?.invalidate()
                 self?.resetWarmupTimer()
@@ -295,7 +295,7 @@ final class SystemViewModel: @MainActor ObservableObject {
                     return
                 }
                 self.isSleeping = false
-                if self.visiblePopovers.contains("ANE") { self.ane.didWake() }
+                if self.visiblePopovers.contains(.ane) { self.ane.didWake() }
                 self.lastCPUProcessRead = nil
                 self.lastRAMProcessRead = nil
                 self.lastTemperatureRead = nil
@@ -322,17 +322,17 @@ final class SystemViewModel: @MainActor ObservableObject {
         for observer in sleepObservers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
     }
 
-    func setPopoverVisible(_ visible: Bool, module: String) {
+    func setPopoverVisible(_ visible: Bool, module: MenuBarModule) {
         let wasVisible = visiblePopovers.contains(module)
         if visible { visiblePopovers.insert(module) } else { visiblePopovers.remove(module) }
-        if module == "ANE", wasVisible != visible { ane.setVisible(visible) }
-        if module == "RAM", wasVisible != visible { invalidateRAMDetails() }
+        if module == .ane, wasVisible != visible { ane.setVisible(visible) }
+        if module == .ram, wasVisible != visible { invalidateRAMDetails() }
         if !visible {
             switch module {
-            case "CPU":
+            case .cpu:
                 isMonitoringProcessesCPU = false
                 isMonitoringTemperature = false
-            case "RAM": isMonitoringProcessesRAM = false
+            case .ram: isMonitoringProcessesRAM = false
             default: break
             }
         }
@@ -348,7 +348,7 @@ final class SystemViewModel: @MainActor ObservableObject {
     private func startTimer() {
         guard !isSleeping else { return }
         var interval = visiblePopovers.isEmpty ? preferences.backgroundInterval : preferences.foregroundInterval
-        if visiblePopovers.contains("ANE") && ane.running { interval = min(interval, ane.pollInterval.seconds) }
+        if visiblePopovers.contains(.ane) && ane.running { interval = min(interval, ane.pollInterval.seconds) }
         guard interval != timerInterval else { return }
         timer?.invalidate()
         timerInterval = interval
@@ -357,7 +357,7 @@ final class SystemViewModel: @MainActor ObservableObject {
             [weak self] _ in
                 MainActor.assumeIsolated {
                     guard let self else { return }
-                    if self.visiblePopovers.contains("ANE") { self.ane.tick() }
+                    if self.visiblePopovers.contains(.ane) { self.ane.tick() }
                     self.sample(force: false)
                 }
         }
@@ -387,7 +387,7 @@ final class SystemViewModel: @MainActor ObservableObject {
         let canReadProcesses = !expanded || !processAccess.isReading
         let readCPU = canReadProcesses && isMonitoringProcessesCPU && isDue(lastCPUProcessRead, interval: cpuProcessInterval)
         let readRAM = canReadProcesses && isMonitoringProcessesRAM && isDue(lastRAMProcessRead, interval: preferences.processInterval)
-        let readRAMDetails = visiblePopovers.contains("RAM") && preferences.ramDetailsVisible
+        let readRAMDetails = visiblePopovers.contains(.ram) && preferences.ramDetailsVisible
         let readSwap = readRAMDetails && preferences.ramShowSwap
         let readPressure = readRAMDetails && preferences.ramShowMemoryPressure
         let ramDetailsGeneration = self.ramDetailsGeneration
@@ -449,7 +449,7 @@ final class SystemViewModel: @MainActor ObservableObject {
                     self.memoryTotalBytes = memory.totalBytes
                     // Visibility may have changed away and back while the worker was reading.
                     if ramDetailsGeneration == self.ramDetailsGeneration,
-                       self.visiblePopovers.contains("RAM"), self.preferences.ramDetailsVisible {
+                       self.visiblePopovers.contains(.ram), self.preferences.ramDetailsVisible {
                         if self.preferences.ramShowSwap, let memorySwap {
                             if memorySwap.available.boolValue {
                                 swapTotalBytes = memorySwap.totalBytes

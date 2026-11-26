@@ -99,6 +99,7 @@ done
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
     -I Vitals/Core/ANEMonitorCore/include \
     Tests/MonitoringTests.swift Vitals/Models/MonitoringPreferences.swift \
+    Vitals/Models/MenuBarModule.swift \
     Vitals/Services/ANE/*.swift Vitals/Models/ANEHistory.swift Vitals/ViewModels/ANEPanelModel.swift \
     Vitals/Models/ProcessUsage.swift Vitals/Models/UsageColorScale.swift Vitals/Utils/CircularBuffer.swift \
     Vitals/Utils/HistoryData.swift Vitals/ViewModels/SystemViewModel.swift \

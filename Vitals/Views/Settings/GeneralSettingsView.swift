@@ -116,7 +116,7 @@ struct GeneralSettingsView: View {
                 if updateChecker.availableRelease != nil {
                     Button("updates_release_notes") {
                         NotificationCenter.default.post(
-                            name: .init("VitalsShowReleaseNotes"),
+                            name: .vitalsShowReleaseNotes,
                             object: nil
                         )
                     }
@@ -137,7 +137,7 @@ struct GeneralSettingsView: View {
             }
             Section {
                 Button("setup_reopen") {
-                    NotificationCenter.default.post(name: .init("VitalsShowSetup"), object: nil)
+                    NotificationCenter.default.post(name: .vitalsShowSetup, object: nil)
                 }
             }
         }

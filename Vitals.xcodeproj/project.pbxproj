@@ -18,6 +18,7 @@
 		AA1000000000000000000016 /* Vitals/Utils/HistoryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000026 /* Vitals/Utils/HistoryData.swift */; };
 		AA1000000000000000000017 /* Vitals/ViewModels/SystemViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000027 /* Vitals/ViewModels/SystemViewModel.swift */; };
 		AA1000000000000000000018 /* Vitals/Services/MonitorWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000028 /* Vitals/Services/MonitorWorker.swift */; };
+		AA1000000000000000000019 /* Vitals/Models/MenuBarModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000037 /* Vitals/Models/MenuBarModule.swift */; };
 		AB3300000000000000000000 /* Vitals/Services/ANE/ANETelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000000 /* Vitals/Services/ANE/ANETelemetry.swift */; };
 		AB3300000000000000000001 /* Vitals/Services/ANE/ANEMonitorSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000001 /* Vitals/Services/ANE/ANEMonitorSession.swift */; };
 		AB3300000000000000000002 /* Vitals/Models/ANEHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000002 /* Vitals/Models/ANEHistory.swift */; };
@@ -83,6 +84,7 @@
 		AA1000000000000000000027 /* Vitals/ViewModels/SystemViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/ViewModels/SystemViewModel.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000028 /* Vitals/Services/MonitorWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Services/MonitorWorker.swift; sourceTree = SOURCE_ROOT; };
 		AA1000000000000000000029 /* MonitoringChecks */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = MonitoringChecks; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA1000000000000000000037 /* Vitals/Models/MenuBarModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/MenuBarModule.swift; sourceTree = SOURCE_ROOT; };
 		AB3400000000000000000000 /* Vitals/Services/ANE/ANETelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Services/ANE/ANETelemetry.swift; sourceTree = SOURCE_ROOT; };
 		AB3400000000000000000001 /* Vitals/Services/ANE/ANEMonitorSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Services/ANE/ANEMonitorSession.swift; sourceTree = SOURCE_ROOT; };
 		AB3400000000000000000002 /* Vitals/Models/ANEHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/ANEHistory.swift; sourceTree = SOURCE_ROOT; };
@@ -214,6 +216,7 @@
 				AA1000000000000000000026 /* Vitals/Utils/HistoryData.swift */,
 				AA1000000000000000000027 /* Vitals/ViewModels/SystemViewModel.swift */,
 				AA1000000000000000000028 /* Vitals/Services/MonitorWorker.swift */,
+				AA1000000000000000000037 /* Vitals/Models/MenuBarModule.swift */,
 			);
 			name = "Monitoring check sources";
 			sourceTree = "<group>";
@@ -400,6 +403,7 @@
 				AA1000000000000000000016 /* Vitals/Utils/HistoryData.swift in Sources */,
 				AA1000000000000000000017 /* Vitals/ViewModels/SystemViewModel.swift in Sources */,
 				AA1000000000000000000018 /* Vitals/Services/MonitorWorker.swift in Sources */,
+				AA1000000000000000000019 /* Vitals/Models/MenuBarModule.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -54,6 +54,13 @@ private struct RAMDetailsLayoutProbeView: View {
 
 @main
 struct PopoverSmokeTests {
+    @MainActor static func pressControl(_ identifier: String, in object: Any, matchingParent: Bool = false) -> Bool {
+        guard let element = object as? any NSAccessibilityProtocol else { return false }
+        let matching = matchingParent || element.accessibilityIdentifier() == identifier
+        if matching && element.accessibilityPerformPress() { return true }
+        return (element.accessibilityChildren() ?? []).contains { pressControl(identifier, in: $0, matchingParent: matching) }
+    }
+
     @MainActor static func blockSettingsSteps() -> [(Double, @MainActor () -> Void)] {
         let suite = "VitalsSmoke.BlockSettings.\(UUID())"
         let defaults = UserDefaults(suiteName: suite)!
@@ -335,7 +342,7 @@ struct PopoverSmokeTests {
         var steps: [(Double, @MainActor () -> Void)] = [(0.1, {
             arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
             let keys = ["panelCompact", "chartFill", "warningThreshold", "criticalThreshold",
-                        "usageColorNormal", "usageColorWarning", "usageColorCritical"]
+                        "usageColorNormal", "usageColorWarning", "usageColorCritical", "syncChartColors", "chartColorMode"]
             UserDefaults.standard.setVolatileDomain(arguments.filter {
                 !keys.contains($0.key) && !$0.key.hasPrefix("chart_CPU.")
             }, forName: UserDefaults.argumentDomain)
@@ -346,6 +353,8 @@ struct PopoverSmokeTests {
             defaults.set(0x00FF00, forKey: "usageColorNormal")
             defaults.set(0xFFFF00, forKey: "usageColorWarning")
             defaults.set(0xFF0000, forKey: "usageColorCritical")
+            defaults.set(false, forKey: "syncChartColors")
+            defaults.set("thresholds", forKey: "chartColorMode")
         })]
         for mode in ["thresholds", "accent", "unknown-mode"] {
             for theme in [ColorScheme.light, .dark] {
@@ -369,7 +378,8 @@ struct PopoverSmokeTests {
                         view.displayIfNeeded()
                         let cached = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
                         view.cacheDisplay(in: view.bounds, to: cached)
-                        let bitmap = NSBitmapImageRep(data: cached.representation(using: .png, properties: [:])!)!
+                        // Compare sRGB targets in sRGB, independently of the display profile.
+                        let bitmap = cached.converting(to: .sRGB, renderingIntent: .default)!
                         var counts = [0, 0, 0, 0]
                         var gapPixels = 0
                         let targets = [[0, 255, 0], [255, 255, 0], [255, 0, 0], [204, 0, 255]]
@@ -388,15 +398,15 @@ struct PopoverSmokeTests {
                                 }
                             }
                         }
+                        snapshot(window, name: "chart-colors-\(mode)-\(theme)-\(fill)")
                         if mode == "accent" {
                             assert(counts[3] > 20 && counts[0...2].allSatisfy { $0 == 0 },
                                    "Single-color charts must use the accent for every usage level")
                         } else {
                             assert(counts[0...2].allSatisfy { $0 > 5 } && counts[3] == 0,
-                                   "Default and unknown modes must retain all threshold colors")
+                                   "Default and unknown modes must retain all threshold colors: \(mode), \(theme), fill=\(fill), counts=\(counts)")
                         }
                         assert(gapPixels == 0, "Neither color mode may connect missing history samples")
-                        snapshot(window, name: "chart-colors-\(mode)-\(theme)-\(fill)")
                     }))
                 }
             }
@@ -638,6 +648,7 @@ struct PopoverSmokeTests {
         let defaults = UserDefaults(suiteName: suite)!
         defaults.set(false, forKey: "ramShowSwap")
         defaults.set(false, forKey: "ramShowMemoryPressure")
+        defaults.set(false, forKey: "ramShowMemoryBreakdown")
         defaults.set("value", forKey: "ramIndicatorStyle")
         defaults.set(false, forKey: "ramRepeatIndicatorValues")
         let vm = SystemViewModel(defaults: defaults)
@@ -654,7 +665,7 @@ struct PopoverSmokeTests {
             // override these keys, so remove them while checking this isolated store.
             savedArguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
             var arguments = savedArguments
-            for key in ["panelCompact", "ramShowSwap", "ramShowMemoryPressure", "ramIndicatorStyle",
+            for key in ["panelCompact", "ramShowSwap", "ramShowMemoryPressure", "ramShowMemoryBreakdown", "ramIndicatorStyle",
                         "ramRepeatIndicatorValues", "RAM.ram_indicators.visible",
                         "cpuProcessVisibleRows", "ramProcessVisibleRows"] {
                 arguments.removeValue(forKey: key)
@@ -690,7 +701,10 @@ struct PopoverSmokeTests {
                             let full = measured.first(where: { $0.0 })!.1
                             assert(single > 0 && full > single)
                             let spacing: CGFloat = compact ? 4 : 8
-                            assert(abs(full - (3 * single + 2 * spacing)) < 1,
+                            let row = NSHostingView(rootView: HStack {
+                                Text("memory_used"); Spacer(); Text("N/A")
+                            }.font(.caption).monospacedDigit().frame(width: width))
+                            assert(abs(full - single - 2 * row.fittingSize.height - 2 * spacing) < 1,
                                    "Exactly two rows must hide: single=\(single), full=\(full), compact=\(compact), language=\(language), width=\(width)")
                             for (showsAll, height) in measured {
                                 assert(abs(height - (showsAll ? full : single)) < 1)
@@ -766,23 +780,28 @@ struct PopoverSmokeTests {
         }))
         steps.append((0.2, {
             let view = window.contentView!
-            // Fixed 520x620 scrolled form: click the repetition switch in the RAM section.
-            let y = view.isFlipped ? view.bounds.maxY - 302 : view.bounds.minY + 302
-            click(NSPoint(x: 470, y: y), in: view)
+            if !pressControl("ram-repeat-indicator-values", in: view) {
+                // Fallback for standalone hosts without a SwiftUI AX subtree: fixed 520x620 fixture.
+                let y = view.isFlipped ? view.bounds.maxY - 334 : view.bounds.minY + 334
+                click(NSPoint(x: 470, y: y), in: view)
+            }
         }))
         steps.append((0.2, {
             assert(defaults.object(forKey: "ramRepeatIndicatorValues") as? Bool == true,
                    "The actual settings toggle must write to the selected store")
             defaults.set(false, forKey: "ramRepeatIndicatorValues")
             let view = window.contentView!
-            let y = view.isFlipped ? view.bounds.maxY - 186 : view.bounds.minY + 186
-            click(NSPoint(x: 50, y: y), in: view)
+            if !pressControl("ram-appearance-reset", in: view) {
+                let y = view.isFlipped ? view.bounds.maxY - 186 : view.bounds.minY + 186
+                click(NSPoint(x: 50, y: y), in: view)
+            }
         }))
         steps.append((0.2, {
             assert(defaults.object(forKey: "ramRepeatIndicatorValues") as? Bool == true)
             assert(defaults.string(forKey: "ramIndicatorStyle") == "ring")
             assert(defaults.object(forKey: "ramShowSwap") as? Bool == true)
             assert(defaults.object(forKey: "ramShowMemoryPressure") as? Bool == true)
+            assert(defaults.object(forKey: "ramShowMemoryBreakdown") as? Bool == true)
             assert(defaults.integer(forKey: "ramProcessVisibleRows") == ProcessListLayout.defaultVisibleRows)
             assert(defaults.integer(forKey: "cpuProcessVisibleRows") == 3,
                    "Resetting RAM must not change CPU preferences")

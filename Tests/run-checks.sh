@@ -54,6 +54,10 @@ xcrun clang++ "${cxx_flags[@]}" -O2 -fobjc-arc -I Vitals/Core -I Vitals/Bridge \
 "$check_dir/memory-details-tests"
 
 xcrun clang++ "${cxx_flags[@]}" -O2 -Wall -Wextra -Werror -I Vitals/Core \
+    Tests/MemoryUsageTests.cpp Vitals/Core/MemoryStats.cpp -o "$check_dir/memory-usage-tests"
+"$check_dir/memory-usage-tests"
+
+xcrun clang++ "${cxx_flags[@]}" -O2 -Wall -Wextra -Werror -I Vitals/Core \
     Tests/ProcessNamesTests.cpp Vitals/Core/ProcessNames.cpp \
     -o "$check_dir/process-name-tests"
 "$check_dir/process-name-tests"
@@ -64,6 +68,26 @@ xcrun clang++ "${cxx_flags[@]}" -O2 -I Vitals/Core Tests/CoreMetricsTests.cpp \
     Vitals/Core/ProcessNames.cpp \
     -framework IOKit -framework CoreFoundation -o "$check_dir/vitals-core-metrics-tests"
 "$check_dir/vitals-core-metrics-tests"
+
+xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
+    Tests/ProcessAccessTests.swift Vitals/Models/ProcessAccessController.swift \
+    Vitals/Models/ProcessUsage.swift -o "$check_dir/process-access-tests"
+"$check_dir/process-access-tests"
+
+xcrun clang++ "${cxx_flags[@]}" -O2 -fobjc-arc -I Vitals/Core \
+    Tests/ProcessHelperTests.mm Vitals/Core/ProcessStats.cpp Vitals/Core/ProcessNames.cpp \
+    -framework Foundation -framework Security -o "$check_dir/process-helper-tests"
+"$check_dir/process-helper-tests"
+
+xcrun clang++ "${cxx_flags[@]}" -O2 -fobjc-arc -I Vitals/Core \
+    Tests/ProcessAccessPeerTests.mm Vitals/Core/ProcessStats.cpp Vitals/Core/ProcessNames.cpp \
+    -framework Foundation -framework Security -o "$check_dir/process-peer-tests"
+"$check_dir/process-peer-tests"
+
+xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
+    Tests/ProcessAuthorizationTests.swift Vitals/Models/ProcessAccessController.swift \
+    Vitals/Models/ProcessUsage.swift -o "$check_dir/process-authorization-tests"
+"$check_dir/process-authorization-tests"
 
 ane_objects=()
 for name in Monitor JSON Bridge; do
@@ -78,7 +102,7 @@ xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache"
     Vitals/Services/ANE/*.swift Vitals/Models/ANEHistory.swift Vitals/ViewModels/ANEPanelModel.swift \
     Vitals/Models/ProcessUsage.swift Vitals/Models/UsageColorScale.swift Vitals/Utils/CircularBuffer.swift \
     Vitals/Utils/HistoryData.swift Vitals/ViewModels/SystemViewModel.swift \
-    Vitals/Services/MonitorWorker.swift \
+    Vitals/Services/MonitorWorker.swift Vitals/Models/ProcessAccessController.swift \
     Vitals/Models/ProcessListState.swift \
     "${ane_objects[@]}" -Xlinker -lc++ -framework IOKit -framework CoreFoundation \
     -o "$check_dir/monitoring-tests"

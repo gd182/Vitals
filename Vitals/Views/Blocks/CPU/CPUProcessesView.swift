@@ -5,8 +5,11 @@ struct CPUProcessesView: View {
     @AppStorage("cpuProcessVisibleRows") private var visibleRows = ProcessListLayout.defaultVisibleRows
 
     var body: some View {
-        ProcessListView(state: vm.cpuProcessState, processes: vm.topProcessesByCPU, visibleRows: visibleRows) { process in
-            String(format: "%.1f%%", process.value)
+        VStack(spacing: 0) {
+            ProcessAccessNotice()
+            ProcessListView(state: vm.cpuProcessState, processes: vm.topProcessesByCPU, visibleRows: visibleRows) { process in
+                String(format: "%.1f%%", process.value)
+            }
         }
         .onAppear { vm.isMonitoringProcessesCPU = true }
         .onDisappear { vm.isMonitoringProcessesCPU = false }

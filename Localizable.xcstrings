@@ -1,6 +1,604 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "process_access_authorize_install" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitals needs permission to install or update its read-only process monitoring service."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitals запрашивает разрешение установить или обновить службу чтения показателей процессов."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitals benötigt die Erlaubnis, den Lesedienst für Prozessdaten zu installieren oder zu aktualisieren."
+          }
+        }
+      }
+    },
+    "process_access_authorize_remove" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitals needs permission to remove its process monitoring service."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitals запрашивает разрешение удалить службу мониторинга процессов."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitals benötigt die Erlaubnis, den Prozessdienst zu entfernen."
+          }
+        }
+      }
+    },
+    "process_access_configuring" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuring process access…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настраиваем доступ к процессам…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prozesszugriff wird eingerichtet…"
+          }
+        }
+      }
+    },
+    "process_access_installation_required" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install or update the process service for this Vitals build. Ad-hoc signing is supported; each changed build needs a new authorization."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установите или обновите службу для этой сборки Vitals. Ad-hoc подпись поддерживается; после изменения сборки разрешение нужно обновить."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installiere oder aktualisiere den Prozessdienst für diesen Vitals-Build. Ad-hoc-Signaturen werden unterstützt; geänderte Builds benötigen eine neue Freigabe."
+          }
+        }
+      }
+    },
+    "process_access_title" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Process access"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступ к процессам"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prozesszugriff"
+          }
+        }
+      }
+    },
+    "process_access_explanation" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard mode reads accessible processes. Expanded mode uses a read-only service approved by an administrator to read CPU and memory of other users’ processes. Total RAM needs no administrator access."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычный режим показывает доступные процессы. Расширенный режим использует службу только для чтения CPU и памяти процессов других пользователей с одобрением администратора. Общие показатели RAM доступны без этих прав."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Standardmodus liest zugängliche Prozesse. Der erweiterte Modus nutzt einen vom Administrator genehmigten Lesedienst für CPU und Speicher fremder Prozesse. Gesamter RAM benötigt keine Administratorrechte."
+          }
+        }
+      }
+    },
+    "process_access_ordinary_status" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard access"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обычный доступ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standardzugriff"
+          }
+        }
+      }
+    },
+    "process_access_signing_unavailable" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The app or bundled service signature could not be verified. Rebuild or reinstall Vitals."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить подпись приложения или встроенной службы. Пересоберите или переустановите Vitals."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Signatur der App oder des Dienstes konnte nicht geprüft werden. Vitals neu erstellen oder installieren."
+          }
+        }
+      }
+    },
+    "process_access_approval" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approve the Vitals service in System Settings, then return here."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одобрите службу Vitals в системных настройках и вернитесь сюда."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genehmige den Vitals-Dienst in den Systemeinstellungen und kehre zurück."
+          }
+        }
+      }
+    },
+    "process_access_approved" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service approved; connection is checked when reading processes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Служба одобрена; подключение проверяется при чтении процессов."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienst genehmigt; Verbindung wird beim Lesen der Prozesse geprüft."
+          }
+        }
+      }
+    },
+    "process_access_connected" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded access connected"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расширенный доступ подключён"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweiterter Zugriff verbunden"
+          }
+        }
+      }
+    },
+    "process_access_failed" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Service unavailable. Standard mode is active; you can retry."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Служба недоступна. Работает обычный режим; можно повторить подключение."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienst nicht verfügbar. Standardmodus aktiv; erneute Verbindung möglich."
+          }
+        }
+      }
+    },
+    "process_access_enable" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expand access…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расширить доступ…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff erweitern…"
+          }
+        }
+      }
+    },
+    "process_access_disable" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove service"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить службу"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dienst entfernen"
+          }
+        }
+      }
+    },
+    "process_access_open_settings" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open System Settings"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Системные настройки"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Systemeinstellungen öffnen"
+          }
+        }
+      }
+    },
+    "process_access_partial" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Process list may be incomplete."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список процессов может быть неполным."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Prozessliste kann unvollständig sein."
+          }
+        }
+      }
+    },
+    "process_access_protected_note" : {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protected processes may still be unavailable."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Защищённые процессы могут быть недоступны."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschützte Prozesse können weiterhin unzugänglich sein."
+          }
+        }
+      }
+    },
+    "memory_cached_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reclaimable file-backed and purgeable pages. Excluded from Memory Used."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Освобождаемые страницы файлового кэша и очищаемые данные. Не включаются в занятую память."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigebbare dateibasierte und löschbare Seiten. Nicht im verwendeten Speicher enthalten."
+          }
+        }
+      }
+    },
+    "memory_wired_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resident pages that cannot be compressed or swapped out while wired."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Страницы оперативной памяти, которые нельзя сжать или выгрузить, пока они закреплены."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im RAM fixierte Seiten, die währenddessen weder komprimiert noch ausgelagert werden können."
+          }
+        }
+      }
+    },
+    "memory_available_help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total physical memory minus Memory Used, including reclaimable cached data."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всего физической памяти минус занятая память. Включает кэш, который можно освободить."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Physischer Gesamtspeicher abzüglich des verwendeten Speichers, einschließlich freigebbarer Cache-Daten."
+          }
+        }
+      }
+    },
+    "memory_breakdown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show memory breakdown"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать состав памяти"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicheraufteilung anzeigen"
+          }
+        }
+      }
+    },
+    "memory_cached": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached files"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файловый кэш"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dateien im Cache"
+          }
+        }
+      }
+    },
+    "memory_compressed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compressed"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сжатая память"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komprimiert"
+          }
+        }
+      }
+    },
+    "memory_wired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wired memory"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Невыгружаемая память"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reservierter Speicher"
+          }
+        }
+      }
+    },
+    "memory_app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App memory"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Память приложений"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App-Speicher"
+          }
+        }
+      }
+    },
+    "memory_available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Available"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Доступно"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verfügbar"
+          }
+        }
+      }
+    },
     "ANE / Neural Engine" : {
       "extractionState" : "manual",
       "localizations" : {

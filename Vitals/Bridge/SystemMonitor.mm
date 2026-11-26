@@ -46,7 +46,7 @@ namespace {
 
 - (ObjCMemoryUsage)memoryUsage {
     auto usage = _memory.getUsage();
-    return { usage.totalBytes, usage.usedBytes, usage.usedPercent };
+    return { usage.totalBytes, usage.usedBytes, usage.usedPercent, usage.appBytes, usage.wiredBytes, usage.compressedBytes, usage.cachedBytes, static_cast<uint8_t>(usage.available) };
 }
 
 - (ObjCMemoryPressure)memoryPressure {

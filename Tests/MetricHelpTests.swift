@@ -6,9 +6,9 @@ struct MetricHelpTests {
         let data = try Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[1]))
         let catalog = try JSONSerialization.jsonObject(with: data) as! [String: Any]
         let strings = catalog["strings"] as! [String: Any]
-        assert(MetricHelpTopic.allCases.count == 7)
-        assert(Set(MetricHelpTopic.allCases.map(\.titleKey)).count == 7)
-        assert(Set(MetricHelpTopic.allCases.map(\.explanationKey)).count == 7)
+        assert(MetricHelpTopic.allCases.count == 10)
+        assert(Set(MetricHelpTopic.allCases.map(\.titleKey)).count == 10)
+        assert(Set(MetricHelpTopic.allCases.map(\.explanationKey)).count == 10)
         let keys = MetricHelpTopic.allCases.flatMap { [$0.titleKey, $0.explanationKey] } +
             ["metric_explanation", "metric_explanation_close", "gpu_data_unavailable",
              "gpu_data_read_failed", "gpu_data_invalid"]

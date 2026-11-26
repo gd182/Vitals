@@ -9,6 +9,11 @@ typedef struct {
     uint64_t totalBytes;
     uint64_t usedBytes;
     float   usedPercent;
+    uint64_t appBytes;
+    uint64_t wiredBytes;
+    uint64_t compressedBytes;
+    uint64_t cachedBytes;
+    uint8_t available;
 } ObjCMemoryUsage;
 
 typedef struct {

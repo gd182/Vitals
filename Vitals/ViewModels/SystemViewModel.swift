@@ -38,10 +38,10 @@ final class MenuBarMetric: ObservableObject {
 @MainActor
 final class MenuBarMetrics {
     let cpu = MenuBarMetric()
-    let ram = MenuBarMetric()
+    let ram = MenuBarMetric(value: nil)
     let gpu = MenuBarMetric(value: nil)
 
-    func update(cpu: Float, ram: Float, gpu: Float?) {
+    func update(cpu: Float, ram: Float?, gpu: Float?) {
         self.cpu.update(from: cpu)
         self.ram.update(from: ram)
         self.gpu.update(from: gpu)
@@ -53,6 +53,11 @@ final class SystemViewModel: @MainActor ObservableObject {
     let objectWillChange = ObservableObjectPublisher()
     let menuBarMetrics = MenuBarMetrics()
     private(set) var cpuUsage: Float = 0
+    private(set) var memoryAvailable = false
+    private(set) var memoryAppBytes: UInt64 = 0
+    private(set) var memoryWiredBytes: UInt64 = 0
+    private(set) var memoryCompressedBytes: UInt64 = 0
+    private(set) var memoryCachedBytes: UInt64 = 0
     private(set) var memoryUsedBytes: UInt64 = 0
     private(set) var memoryPercent: Float = 0
     private(set) var swapTotalBytes: UInt64? = nil
@@ -88,6 +93,26 @@ final class SystemViewModel: @MainActor ObservableObject {
     private(set) var warningThreshold: Float = 50
     private(set) var criticalThreshold: Float = 80
     private var processSampleRequested: Bool = false
+    private let processAccess: ProcessAccessController
+    private var accessObserver: NSObjectProtocol?
+
+    private func refreshProcessAccess() {
+        objectWillChange.send()
+        cpuProcessGeneration += 1
+        ramProcessGeneration += 1
+        lastCPUProcessRead = nil
+        lastRAMProcessRead = nil
+        topProcessesByCPU = []
+        topProcessesByRAM = []
+        cpuProcessState = isMonitoringProcessesCPU ? .loading : .inactive
+        ramProcessState = isMonitoringProcessesRAM ? .loading : .inactive
+        resetWarmupTimer()
+        requestProcessSample()
+    }
+
+    private func closeUnusedProcessConnection() {
+        if !isMonitoringProcessesCPU && !isMonitoringProcessesRAM { processAccess.disconnect() }
+    }
     private var cpuWarmupTimer: Timer? = nil
 
     private func resetWarmupTimer() {
@@ -144,6 +169,7 @@ final class SystemViewModel: @MainActor ObservableObject {
             if !isMonitoringProcessesCPU {
                 topProcessesByCPU = []
                 monitorWorker.perform { monitor in monitor.resetProcessCPUHistory() }
+                closeUnusedProcessConnection()
             } else {
                 requestProcessSample()
             }
@@ -160,6 +186,7 @@ final class SystemViewModel: @MainActor ObservableObject {
             ramProcessGeneration += 1
             if !isMonitoringProcessesRAM {
                 topProcessesByRAM = []
+                closeUnusedProcessConnection()
             } else {
                 requestProcessSample()
             }
@@ -204,7 +231,9 @@ final class SystemViewModel: @MainActor ObservableObject {
         memoryPressure = .unknown
     }
 
-    init(defaults: UserDefaults = .standard, aneSnapshotSink: (@Sendable (UUID, Data) -> Void)? = nil) {
+    init(defaults: UserDefaults = .standard, aneSnapshotSink: (@Sendable (UUID, Data) -> Void)? = nil,
+         processAccess: ProcessAccessController? = nil) {
+        self.processAccess = processAccess ?? .shared
         self.defaults = defaults
         self.aneSnapshotSink = aneSnapshotSink
         preferences = MonitoringPreferences(defaults: defaults)
@@ -238,12 +267,18 @@ final class SystemViewModel: @MainActor ObservableObject {
                 }
             }
         }
+        accessObserver = NotificationCenter.default.addObserver(
+            forName: ProcessAccessController.changed, object: self.processAccess, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refreshProcessAccess() }
+        }
         let workspace = NSWorkspace.shared.notificationCenter
         sleepObservers.append(workspace.addObserver(
             forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.isSleeping = true
+                self?.processAccess.disconnect()
                 if self?.visiblePopovers.contains("ANE") == true { self?.ane.willSleep() }
                 self?.invalidateRAMDetails()
                 self?.timer?.invalidate()
@@ -278,9 +313,12 @@ final class SystemViewModel: @MainActor ObservableObject {
     }
 
     deinit {
+        let access = processAccess
+        Task { @MainActor in access.disconnect() }
         timer?.invalidate()
         cpuWarmupTimer?.invalidate()
         if let intervalObserver { NotificationCenter.default.removeObserver(intervalObserver) }
+        if let accessObserver { NotificationCenter.default.removeObserver(accessObserver) }
         for observer in sleepObservers { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
     }
 
@@ -344,8 +382,11 @@ final class SystemViewModel: @MainActor ObservableObject {
         let cpuProcessInterval: TimeInterval = cpuProcessState == .loading
             ? min(0.5, preferences.processInterval)
             : preferences.processInterval
-        let readCPU = isMonitoringProcessesCPU && isDue(lastCPUProcessRead, interval: cpuProcessInterval)
-        let readRAM = isMonitoringProcessesRAM && isDue(lastRAMProcessRead, interval: preferences.processInterval)
+        let expanded = processAccess.usesHelper
+        let accessRevision = processAccess.revision
+        let canReadProcesses = !expanded || !processAccess.isReading
+        let readCPU = canReadProcesses && isMonitoringProcessesCPU && isDue(lastCPUProcessRead, interval: cpuProcessInterval)
+        let readRAM = canReadProcesses && isMonitoringProcessesRAM && isDue(lastRAMProcessRead, interval: preferences.processInterval)
         let readRAMDetails = visiblePopovers.contains("RAM") && preferences.ramDetailsVisible
         let readSwap = readRAMDetails && preferences.ramShowSwap
         let readPressure = readRAMDetails && preferences.ramShowMemoryPressure
@@ -359,6 +400,22 @@ final class SystemViewModel: @MainActor ObservableObject {
         }
         if readRAM { lastRAMProcessRead = now }
         if readTemperature { lastTemperatureRead = now }
+        if expanded && (readCPU || readRAM) {
+            processAccess.sample(cpu: readCPU, ram: readRAM, resetCPU: resetCPU) { [weak self] result in
+                guard let self, !self.isSleeping, accessRevision == self.processAccess.revision,
+                      case .success(let values) = result else { return }
+                self.objectWillChange.send()
+                if self.processAccess.revision == accessRevision, self.isMonitoringProcessesCPU, cpuGeneration == self.cpuProcessGeneration, let cpu = values.cpu {
+                    self.topProcessesByCPU = cpu
+                    if values.cpuReady { self.cpuProcessState = .ready; self.resetWarmupTimer() }
+                    else { self.scheduleCPUWarmup(generation: cpuGeneration) }
+                }
+                if self.processAccess.revision == accessRevision, self.isMonitoringProcessesRAM, ramGeneration == self.ramProcessGeneration, let ram = values.ram {
+                    self.topProcessesByRAM = ram
+                    self.ramProcessState = .ready
+                }
+            }
+        }
         monitorWorker.perform { [weak self] monitor in
             autoreleasepool {
                 monitor.update()
@@ -367,9 +424,9 @@ final class SystemViewModel: @MainActor ObservableObject {
                 let memorySwap: ObjCSwapUsage? = readSwap ? monitor.swapUsage() : nil
                 let pressure: ObjCMemoryPressure? = readPressure ? monitor.memoryPressure() : nil
                 let gpu = monitor.gpuUsage()
-                if resetCPU { monitor.resetProcessCPUHistory() }
-                let processesCPU = readCPU ? ProcessUsage.decode(monitor.topProcessesByCPU() as NSArray) : nil
-                let processesRAM = readRAM ? ProcessUsage.decode(monitor.topProcessesByRAM() as NSArray) : nil
+                if resetCPU && !expanded { monitor.resetProcessCPUHistory() }
+                let processesCPU = readCPU && !expanded ? ProcessUsage.decode(monitor.topProcessesByCPU() as NSArray) : nil
+                let processesRAM = readRAM && !expanded ? ProcessUsage.decode(monitor.topProcessesByRAM() as NSArray) : nil
                 let temperature = readTemperature ? SensorReader.shared.cpuTemperature() : nil
                 DispatchQueue.main.async { [weak self] in
                     guard let self else { return }
@@ -382,6 +439,11 @@ final class SystemViewModel: @MainActor ObservableObject {
                     self.cpuIdle = cpu.idle
                     self.cpuUsage = cpu.total
                     self.cpuHistory.append(cpu.total, timestamp: timestamp)
+                    self.memoryAvailable = memory.available != 0
+                    self.memoryAppBytes = memory.appBytes
+                    self.memoryWiredBytes = memory.wiredBytes
+                    self.memoryCompressedBytes = memory.compressedBytes
+                    self.memoryCachedBytes = memory.cachedBytes
                     self.memoryUsedBytes = memory.usedBytes
                     self.memoryPercent = memory.usedPercent
                     self.memoryTotalBytes = memory.totalBytes
@@ -402,7 +464,7 @@ final class SystemViewModel: @MainActor ObservableObject {
                             self.memoryPressure = pressure
                         }
                     }
-                    self.memoryHistory.append(memory.usedPercent, timestamp: timestamp)
+                    self.memoryHistory.append(memory.available != 0 ? memory.usedPercent : nil, timestamp: timestamp)
                     self.gpuUtilization = gpu.utilization
                     self.gpuRenderUtilization = gpu.renderUtilization
                     self.gpuTilerUtilization = gpu.tilerUtilization
@@ -419,7 +481,7 @@ final class SystemViewModel: @MainActor ObservableObject {
                     self.gpuRenderHistory.append(gpu.renderUtilizationState == .available ? gpu.renderUtilization : nil, timestamp: timestamp)
                     self.gpuTilerHistory.append(gpu.tilerUtilizationState == .available ? gpu.tilerUtilization : nil, timestamp: timestamp)
                     self.gpuANEHistory.append(gpu.aneUtilizationState == .available ? gpu.aneUtilization : nil, timestamp: timestamp)
-                    if self.isMonitoringProcessesCPU, cpuGeneration == self.cpuProcessGeneration, let processesCPU {
+                    if self.processAccess.revision == accessRevision, self.isMonitoringProcessesCPU, cpuGeneration == self.cpuProcessGeneration, let processesCPU {
                         self.topProcessesByCPU = processesCPU
                         if !resetCPU {
                             resetWarmupTimer()
@@ -428,12 +490,12 @@ final class SystemViewModel: @MainActor ObservableObject {
                             self.scheduleCPUWarmup(generation: cpuGeneration)
                         }
                     }
-                    if self.isMonitoringProcessesRAM, ramGeneration == self.ramProcessGeneration, let processesRAM {
+                    if self.processAccess.revision == accessRevision, self.isMonitoringProcessesRAM, ramGeneration == self.ramProcessGeneration, let processesRAM {
                         self.topProcessesByRAM = processesRAM
                         ramProcessState = .ready
                     }
                     if self.isMonitoringTemperature, readTemperature { self.cpuTemperature = temperature }
-                    self.menuBarMetrics.update(cpu: cpu.total, ram: memory.usedPercent,
+                    self.menuBarMetrics.update(cpu: cpu.total, ram: memory.available != 0 ? memory.usedPercent : nil,
                                                gpu: gpu.utilizationState == .available ? gpu.utilization : nil)
                     if self.visiblePopovers.isEmpty
                         && !self.isMonitoringProcessesCPU

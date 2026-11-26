@@ -6,7 +6,11 @@ import Dispatch
 
 struct ObjCCPUUsage { var total: Float; var user: Float; var system: Float; var idle: Float }
 struct ObjCCPUStatsResult { var average: ObjCCPUUsage }
-struct ObjCMemoryUsage { var totalBytes: UInt64; var usedBytes: UInt64; var usedPercent: Float }
+struct ObjCMemoryUsage {
+    var totalBytes: UInt64; var usedBytes: UInt64; var usedPercent: Float
+    var appBytes: UInt64 = 250; var wiredBytes: UInt64 = 100; var compressedBytes: UInt64 = 50
+    var cachedBytes: UInt64 = 200; var available: UInt8 = 1
+}
 struct ObjCSwapUsage {var totalBytes: UInt64; var usedBytes: UInt64; var available: ObjCBool}
 enum ObjCGPUReadState: Int {
     case unavailable = 0, available, readFailed, invalidData
@@ -85,7 +89,15 @@ final class SystemMonitor {
         usleep(delay)
     }
     func cpuStats() -> ObjCCPUStatsResult { .init(average: .init(total: 20, user: 15, system: 5, idle: 80)) }
-    func memoryUsage() -> ObjCMemoryUsage { .init(totalBytes: 1000, usedBytes: 400, usedPercent: 40) }
+    private static var memoryResponse = ObjCMemoryUsage(totalBytes: 1000, usedBytes: 400, usedPercent: 40)
+    static func setMemoryResponse(_ value: ObjCMemoryUsage) {
+        lock.lock(); defer { lock.unlock() }
+        memoryResponse = value
+    }
+    func memoryUsage() -> ObjCMemoryUsage {
+        Self.lock.lock(); defer { Self.lock.unlock() }
+        return Self.memoryResponse
+    }
     private static var gpuResponse = ObjCGPUUsage()
     static func setGPUResponse(_ value: ObjCGPUUsage) {
         lock.lock(); defer { lock.unlock() }
@@ -277,6 +289,7 @@ struct MonitoringTests {
         testRAMDetailsRejectStaleResults()
         testRAMDetailsDisableInFlight()
         testGPUAvailability()
+        testMemoryAvailability()
 
         // History stays bounded and preserves real sample dates with mixed polling intervals.
         var history = HistoryData()
@@ -577,6 +590,27 @@ struct MonitoringTests {
         vm = nil
         SystemMonitor.setGPUResponse(ObjCGPUUsage())
         print("GPU independent availability, failure, recovery, true zero and history gap checks passed")
+    }
+
+    static func testMemoryAvailability() {
+        let defaults = UserDefaults(suiteName: "VitalsTests.Memory.\(UUID())")!
+        defaults.setVolatileDomain(["updateInterval": 0.5, "backgroundUpdateInterval": 0.5], forName: UserDefaults.argumentDomain)
+        var vm: SystemViewModel? = SystemViewModel(defaults: defaults)
+        waitUntil { vm!.memoryAvailable }
+        assert(vm!.memoryUsedBytes == vm!.memoryAppBytes + vm!.memoryWiredBytes + vm!.memoryCompressedBytes)
+        let timestamp = vm!.memoryHistory.segments(warning: 50, critical: 80).last!.points.last!.timestamp
+        var missing = ObjCMemoryUsage(totalBytes: 1000, usedBytes: 0, usedPercent: 0)
+        missing.available = 0
+        SystemMonitor.setMemoryResponse(missing)
+        waitUntil { !vm!.memoryAvailable }
+        assert(vm!.menuBarMetrics.ram.value == nil)
+        assert(vm!.memoryHistory.segments(warning: 50, critical: 80).last!.points.last!.timestamp == timestamp)
+        SystemMonitor.setMemoryResponse(.init(totalBytes: 1000, usedBytes: 400, usedPercent: 40))
+        waitUntil { vm!.memoryAvailable }
+        assert(HistoryData.continuousRuns(in: vm!.memoryHistory.segments(warning: 50, critical: 80)).count == 2)
+        assert(vm!.menuBarMetrics.ram.value == 40)
+        vm = nil
+        print("RAM breakdown, unavailable samples, history gaps and recovery passed")
     }
 
     static func testMenuBarMetrics() {

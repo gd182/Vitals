@@ -8,6 +8,7 @@ struct AppearanceSettingsView: View {
     @AppStorage("panelSectionTitles") private var sectionTitles = true
     @AppStorage("chartFill") private var chartFill = true
     @AppStorage("ramShowSwap") private var showSwap = true
+    @AppStorage("ramShowMemoryBreakdown") private var showMemoryBreakdown = true
     @AppStorage("ramShowMemoryPressure") private var showMemoryPressure = true
     @AppStorage("ramRepeatIndicatorValues") private var repeatIndicatorValues = true
     @AppStorage("ramIndicatorStyle")
@@ -68,9 +69,12 @@ struct AppearanceSettingsView: View {
                     IndicatorStylePicker(style: $ramIndicatorStyle)
                     Toggle("ram_repeat_indicator_values", isOn: $repeatIndicatorValues)
                         .help("ram_repeat_indicator_values_help")
+                        .accessibilityIdentifier("ram-repeat-indicator-values")
+                    Toggle("memory_breakdown", isOn: $showMemoryBreakdown)
                     Toggle("memory_swap_used", isOn: $showSwap)
                     Toggle("memory_pressure", isOn: $showMemoryPressure)
                     Button {
+                            showMemoryBreakdown = true
                             showSwap = true
                             showMemoryPressure = true
                             ramIndicatorStyle = .ring
@@ -78,6 +82,7 @@ struct AppearanceSettingsView: View {
                             ramProcessRows = ProcessListLayout.defaultVisibleRows
                         } label: { Image(systemName: "arrow.counterclockwise") }
                         .help("panel_reset")
+                        .accessibilityIdentifier("ram-appearance-reset")
                 }
                 Section("GPU") {
                     IndicatorStylePicker(style: $gpuIndicatorStyle)

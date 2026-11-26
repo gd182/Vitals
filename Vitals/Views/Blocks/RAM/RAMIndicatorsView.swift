@@ -18,11 +18,11 @@ struct RAMIndicatorsView: View {
         HStack {
             MetricIndicator(
                 style: ramIndicatorStyle,
-                value: Double(vm.memoryPercent),
-                text: String(format: "%.0f%%", vm.memoryPercent),
+                value: vm.memoryAvailable ? Double(vm.memoryPercent) : nil,
+                text: vm.memoryAvailable ? String(format: "%.0f%%", vm.memoryPercent) : "N/A",
                 label: "RAM",
                 metric: .ramUsage,
-                numericText: ramIndicatorStyle == .value ? Format.formatBytes(vm.memoryUsedBytes) : nil,
+                numericText: ramIndicatorStyle == .value ? (vm.memoryAvailable ? Format.formatBytes(vm.memoryUsedBytes) : "N/A") : nil,
                 numericSubtitle: ramIndicatorStyle == .value
                     ? Text("memory_total") + Text(verbatim: " " + Format.formatBytes(vm.memoryTotalBytes))
                     : nil

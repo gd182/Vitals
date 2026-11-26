@@ -31,6 +31,7 @@ struct GeneralSettingsView: View {
                     }
                 }
             }
+            ProcessAccessSettings()
             Section("settings_sampling") {
                 intervalPicker("settings_update_interval", selection: $updateInterval)
                 intervalPicker("settings_background_interval", selection: Binding(

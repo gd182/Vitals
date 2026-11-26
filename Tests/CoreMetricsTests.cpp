@@ -86,8 +86,9 @@ int main(int argc, char**) {
 
     mach_port_deallocate(mach_task_self(), host);
 
-    assert(ram.totalBytes > 0 &&
+    assert(ram.available && ram.totalBytes > 0 &&
            ram.usedBytes <= ram.totalBytes);
+    assert(ram.usedBytes == ram.appBytes + ram.wiredBytes + ram.compressedBytes);
 
     assert(std::isfinite(ram.usedPercent));
 

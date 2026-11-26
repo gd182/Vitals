@@ -25,7 +25,25 @@
 		AB3300000000000000000004 /* Vitals/Core/ANEMonitorCore/src/Monitor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000004 /* Vitals/Core/ANEMonitorCore/src/Monitor.cpp */; };
 		AB3300000000000000000006 /* Vitals/Core/ANEMonitorCore/src/JSON.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000006 /* Vitals/Core/ANEMonitorCore/src/JSON.cpp */; };
 		AB3300000000000000000007 /* Vitals/Core/ANEMonitorCore/src/Bridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000007 /* Vitals/Core/ANEMonitorCore/src/Bridge.cpp */; };
+		AC500000000000000000000B = {isa = PBXBuildFile; fileRef = AC5000000000000000000001; };
+		AC500000000000000000000C = {isa = PBXBuildFile; fileRef = AC5000000000000000000002; };
+		AC500000000000000000000D = {isa = PBXBuildFile; fileRef = AC5000000000000000000003; };
+		AC500000000000000000000F = {isa = PBXBuildFile; fileRef = AC5000000000000000000005; };
+		AC5000000000000000000010 = {isa = PBXBuildFile; fileRef = AC5000000000000000000006; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+        AC5000000000000000000021 = {isa = PBXBuildFile; fileRef = AC5000000000000000000020; };
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+        AC5000000000000000000015 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = Contents/Library/HelperTools; dstSubfolderSpec = 1; files = (AC5000000000000000000010, ); name = "Embed process helper"; runOnlyForDeploymentPostprocessing = 0; };
+        AC5000000000000000000022 = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 7; files = (AC5000000000000000000021, ); name = "Embed local installer builder"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+        AC5000000000000000000017 = {isa = PBXContainerItemProxy; containerPortal = 0EDFD9A02FE03AC1002062D0; proxyType = 1; remoteGlobalIDString = AC5000000000000000000018; remoteInfo = VitalsProcessHelper; };
+/* End PBXContainerItemProxy section */
+/* Begin PBXTargetDependency section */
+        AC5000000000000000000019 = {isa = PBXTargetDependency; target = AC5000000000000000000018; targetProxy = AC5000000000000000000017; };
+/* End PBXTargetDependency section */
 
 /* Begin PBXFileReference section */
 		0E51DE78303DAC6900C0DB78 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -49,6 +67,12 @@
 		AB3400000000000000000004 /* Vitals/Core/ANEMonitorCore/src/Monitor.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ANEMonitorCore/src/Monitor.cpp; sourceTree = SOURCE_ROOT; };
 		AB3400000000000000000006 /* Vitals/Core/ANEMonitorCore/src/JSON.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ANEMonitorCore/src/JSON.cpp; sourceTree = SOURCE_ROOT; };
 		AB3400000000000000000007 /* Vitals/Core/ANEMonitorCore/src/Bridge.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ANEMonitorCore/src/Bridge.cpp; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000001 /* Helpers/ProcessMonitor/main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = Helpers/ProcessMonitor/main.mm; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000002 /* Vitals/Core/ProcessStats.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ProcessStats.cpp; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000003 /* Vitals/Core/ProcessNames.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ProcessNames.cpp; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000005 /* Vitals/Models/ProcessAccessController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/ProcessAccessController.swift; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000006 /* VitalsProcessHelper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; path = VitalsProcessHelper; sourceTree = BUILT_PRODUCTS_DIR; };
+        AC5000000000000000000020 = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = Helpers/ProcessMonitor/BuildInstaller.sh; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -115,6 +139,13 @@
 		0E209E0E309CBE5700D57CF7 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+                AC5000000000000000000020,
+				AC5000000000000000000001,
+				AC5000000000000000000002,
+				AC5000000000000000000003,
+				AC5000000000000000000005,
+				AC5000000000000000000006,
+
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -175,10 +206,12 @@
 				0EDFD9A42FE03AC1002062D0 /* Sources */,
 				0EDFD9A52FE03AC1002062D0 /* Frameworks */,
 				0EDFD9A62FE03AC1002062D0 /* Resources */,
+                AC5000000000000000000015, AC5000000000000000000022,
 			);
 			buildRules = (
 			);
 			dependencies = (
+                AC5000000000000000000019,
 			);
 			fileSystemSynchronizedGroups = (
 				0EDFD9AA2FE03AC1002062D0 /* Vitals */,
@@ -229,6 +262,15 @@
 			productReference = AA1000000000000000000029 /* MonitoringChecks */;
 			productType = "com.apple.product-type.tool";
 		};
+        AC5000000000000000000018 /* VitalsProcessHelper */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = AC500000000000000000001A;
+            buildPhases = (AC5000000000000000000014, );
+            buildRules = (); dependencies = ();
+            name = VitalsProcessHelper; productName = VitalsProcessHelper;
+            productReference = AC5000000000000000000006;
+            productType = "com.apple.product-type.tool";
+        };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -267,6 +309,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+                AC5000000000000000000018,
 				0EDFD9A72FE03AC1002062D0 /* Vitals */,
 				0EE8BC3130842EE600FC73FD /* VitalsTests */,
 				AA1000000000000000000032 /* MonitoringChecks */,
@@ -311,6 +354,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                AC500000000000000000000F,
 				AB3300000000000000000000 /* Vitals/Services/ANE/ANETelemetry.swift in Sources */,
 				AB3300000000000000000001 /* Vitals/Services/ANE/ANEMonitorSession.swift in Sources */,
 				AB3300000000000000000002 /* Vitals/Models/ANEHistory.swift in Sources */,
@@ -330,6 +374,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AC5000000000000000000014 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AC500000000000000000000B, AC500000000000000000000C, AC500000000000000000000D, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
@@ -396,9 +441,7 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
-				OTHER_CPLUSPLUSFLAGS = (
-					"$(inherited)",
-				);
+				OTHER_CPLUSPLUSFLAGS = "$(inherited)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
@@ -471,9 +514,7 @@
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
-				OTHER_CPLUSPLUSFLAGS = (
-					"$(inherited)",
-				);
+				OTHER_CPLUSPLUSFLAGS = "$(inherited)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-framework",
@@ -623,6 +664,34 @@
 			};
 			name = Release;
 		};
+        AC500000000000000000001B = {isa = XCBuildConfiguration; buildSettings = {
+            PRODUCT_NAME = VitalsProcessHelper;
+            PRODUCT_BUNDLE_IDENTIFIER = com.gd182.Vitals.ProcessMonitor;
+            MACOSX_DEPLOYMENT_TARGET = 14.6;
+            CLANG_CXX_LANGUAGE_STANDARD = "gnu++23";
+            CLANG_ENABLE_OBJC_ARC = YES;
+            CODE_SIGN_STYLE = Automatic;
+            "CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+            OTHER_CODE_SIGN_FLAGS = "--identifier com.gd182.Vitals.ProcessMonitor";
+            HEADER_SEARCH_PATHS = "$(SRCROOT)/Vitals/Core";
+            OTHER_LDFLAGS = "-framework Foundation -framework Security";
+            ENABLE_HARDENED_RUNTIME = YES;
+            SKIP_INSTALL = YES;
+        }; name = Debug; };
+        AC500000000000000000001C = {isa = XCBuildConfiguration; buildSettings = {
+            PRODUCT_NAME = VitalsProcessHelper;
+            PRODUCT_BUNDLE_IDENTIFIER = com.gd182.Vitals.ProcessMonitor;
+            MACOSX_DEPLOYMENT_TARGET = 14.6;
+            CLANG_CXX_LANGUAGE_STANDARD = "gnu++23";
+            CLANG_ENABLE_OBJC_ARC = YES;
+            CODE_SIGN_STYLE = Automatic;
+            "CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+            OTHER_CODE_SIGN_FLAGS = "--identifier com.gd182.Vitals.ProcessMonitor";
+            HEADER_SEARCH_PATHS = "$(SRCROOT)/Vitals/Core";
+            OTHER_LDFLAGS = "-framework Foundation -framework Security";
+            ENABLE_HARDENED_RUNTIME = YES;
+            SKIP_INSTALL = YES;
+        }; name = Release; };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -662,6 +731,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+        AC500000000000000000001A = {isa = XCConfigurationList; buildConfigurations = (AC500000000000000000001B, AC500000000000000000001C, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */

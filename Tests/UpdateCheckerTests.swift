@@ -190,6 +190,68 @@ struct UpdateCheckerTests {
 
         print("AppVersion comparison checks passed")
 
+        // MARK: - Prerelease Parsing and Normalization
+
+        let prereleaseForms = [
+            ("0.2.0a0", "0.2.0-alpha.0"),
+            ("0.2.0a1", "0.2.0-alpha.1"),
+            ("0.2.0b1", "0.2.0-beta.1"),
+            ("0.2.0rc2", "0.2.0-rc.2")
+        ]
+
+        for (short, long) in prereleaseForms {
+            for prefix in ["", "v"] {
+                guard let shortVersion = AppVersion(prefix + short),
+                      let longVersion = AppVersion(prefix + long) else {
+                    preconditionFailure("Expected valid prerelease versions: \(prefix + short), \(prefix + long)")
+                }
+                assert(shortVersion.major == 0 && shortVersion.minor == 2 && shortVersion.patch == 0)
+                assert(longVersion.major == 0 && longVersion.minor == 2 && longVersion.patch == 0)
+                assert(shortVersion == longVersion, "Equivalent suffix forms must compare equal")
+                assert(shortVersion == AppVersion(short))
+                assert(longVersion == AppVersion(long))
+                assert(!(shortVersion < longVersion) && !(longVersion < shortVersion))
+            }
+        }
+
+        assert(AppVersion("01.002.0003") == AppVersion("1.2.3"))
+        let maximum = String(Int.max)
+        for text in [maximum + ".0.0", "0." + maximum + ".0", "0.0." + maximum,
+                     "0.2.0b" + maximum, "0.2.0-beta." + maximum] {
+            assert(AppVersion(text) != nil, "Int.max must remain representable: \(text)")
+        }
+
+        let orderedTexts = [
+            "0.1.9", "0.2.0a1", "0.2.0-alpha.2", "0.2.0a10",
+            "0.2.0b1", "0.2.0-beta.2", "0.2.0b10",
+            "0.2.0rc1", "0.2.0-rc.2", "0.2.0rc10", "0.2.0",
+            "0.2.1a1", "0.3.0a0", "1.0.0a0"
+        ]
+        let orderedVersions = orderedTexts.map { text -> AppVersion in
+            guard let version = AppVersion(text) else {
+                preconditionFailure("Expected valid ordered version: \(text)")
+            }
+            return version
+        }
+        for left in orderedVersions.indices {
+            for right in orderedVersions.indices {
+                assert((orderedVersions[left] < orderedVersions[right]) == (left < right),
+                       "Incorrect order: \(orderedTexts[left]), \(orderedTexts[right])")
+                assert((orderedVersions[left] == orderedVersions[right]) == (left == right),
+                       "Incorrect equality: \(orderedTexts[left]), \(orderedTexts[right])")
+            }
+        }
+        for (short, long) in prereleaseForms {
+            let left = AppVersion(short)!, right = AppVersion(long)!
+            for other in orderedVersions {
+                assert((left < other) == (right < other))
+                assert((other < left) == (other < right))
+                assert((left == other) == (right == other))
+            }
+        }
+
+        print("Prerelease parsing, normalized equality and ordering checks passed")
+
         // MARK: - Invalid Versions
 
         let invalidVersions = [
@@ -198,7 +260,22 @@ struct UpdateCheckerTests {
             "0..2",
             "-1.2.3",
             "1.2.3.4",
-            "1.2.3-beta.1"
+            "1.2.3b", "1.2.3-beta", "1.2.3-beta.",
+            "1.2.3beta1", "1.2.3-b1", "1.2.3-",
+            "1.2.3a", "1.2.3rc", "1.2.3-alpha", "1.2.3-rc.",
+            "1.2.3-alpha1", "1.2.3-beta1", "1.2.3-rc1",
+            "1.2.3\u{200B}b1",
+            "V1.2.3", "1.2.3A1", "1.2.3B1", "1.2.3RC1", "1.2.3-Beta.1",
+            "1.2.3 b1", "1.2.3b 1", "1.2.3-beta. 1", "1.2.3b1 ",
+            "\n1.2.3b1", "1.2.3-beta.1\n", "1.2.3b1\t",
+            "1.2.3b-1", "1.2.3b+1", "1.2.3-beta.-1", "1.2.3-beta.+1",
+            "1.2.3rc1.2", "1.2.3-beta.1.2", "1.2.3a1b2", "1.2.3-beta.1b2",
+            "1.2.3+build", "1.2.3b1+build", "1.2.3-beta.1+build",
+            "1.2.3b١", "1.2.3-beta.１", "1.2b1.3", "1b1.2.3",
+            maximum + "0.2.3", "1." + maximum + "0.3", "1.2." + maximum + "0",
+            "1.2.3a" + maximum + "0", "1.2.3b" + maximum + "0",
+            "1.2.3rc" + maximum + "0", "1.2.3-alpha." + maximum + "0",
+            "1.2.3-beta." + maximum + "0", "1.2.3-rc." + maximum + "0"
         ]
 
         for version in invalidVersions {
@@ -335,6 +412,46 @@ struct UpdateCheckerTests {
             )?.tagName == "v0.2.0"
         )
 
+        // MARK: - UpdateSelector: Prerelease Flags and Suffixes
+
+        let channelTags = [
+            "v0.3.0", "v0.3.0a1", "v0.3.0-alpha.1",
+            "v0.3.0b1", "v0.3.0-beta.1", "v0.3.0rc1", "v0.3.0-rc.1"
+        ]
+        for tag in channelTags {
+            for flag in [false, true] {
+                for includePrereleases in [false, true] {
+                    let selected = UpdateSelector.selectUpdate(
+                        from: [makeRelease(tag: tag, prerelease: flag), makeRelease(tag: "v0.2.0")],
+                        currentVersion: currentVersion,
+                        includePrereleases: includePrereleases
+                    )
+                    let allowed = includePrereleases || (!flag && tag == "v0.3.0")
+                    assert(selected?.tagName == (allowed ? tag : "v0.2.0"),
+                           "Incorrect channel filtering: \(tag), flag=\(flag), include=\(includePrereleases)")
+                }
+            }
+        }
+
+        let betaCurrent = AppVersion("0.2.0b1")!
+        let stagedCandidates = [
+            makeRelease(tag: "v0.2.0b10"), makeRelease(tag: "v0.2.0rc10"),
+            makeRelease(tag: "v0.2.0-beta.2"), makeRelease(tag: "v0.2.0a99"),
+            makeRelease(tag: "v0.2.0-rc.2"), makeRelease(tag: "v9.0.0", draft: true)
+        ]
+        for candidates in [stagedCandidates, Array(stagedCandidates.reversed())] {
+            assert(UpdateSelector.selectUpdate(from: candidates, currentVersion: betaCurrent,
+                includePrereleases: true)?.tagName == "v0.2.0rc10")
+            assert(UpdateSelector.selectUpdate(from: candidates, currentVersion: betaCurrent,
+                includePrereleases: false) == nil)
+        }
+        let mixedCoreCandidates = [makeRelease(tag: "v0.2.0rc99"), makeRelease(tag: "v0.2.0"),
+                                   makeRelease(tag: "v0.3.0a0")]
+        assert(UpdateSelector.selectUpdate(from: mixedCoreCandidates, currentVersion: betaCurrent,
+            includePrereleases: true)?.tagName == "v0.3.0a0")
+        assert(UpdateSelector.selectUpdate(from: mixedCoreCandidates, currentVersion: betaCurrent,
+            includePrereleases: false)?.tagName == "v0.2.0")
+
         print("UpdateSelector checks passed")
 
         // MARK: - UpdateChecker: Empty Releases
@@ -384,6 +501,45 @@ struct UpdateCheckerTests {
         }
 
         assert(!newUpdateChecker.isChecking)
+
+        // MARK: - UpdateChecker: Beta Current Version
+
+        let betaUpdateCases: [(String, Bool, String?)] = [
+            ("v0.2.0", false, "v0.2.0"),
+            ("v0.2.0", true, "v0.2.0"),
+            ("v0.2.0b2", false, nil),
+            ("v0.2.0b2", true, "v0.2.0b2"),
+            ("v0.2.0-beta.2", false, nil),
+            ("v0.2.0-beta.2", true, "v0.2.0-beta.2"),
+            ("v0.2.0rc1", true, "v0.2.0rc1"),
+            ("v0.2.0b1", true, nil),
+            ("v0.2.0-beta.1", true, nil),
+            ("v0.2.0a9", true, nil)
+        ]
+        for (tag, includePrereleases, expected) in betaUpdateCases {
+            var requests = 0
+            var successfulChecks = 0
+            var cached: GitHubRelease?
+            let checker = UpdateChecker(currentVersion: "0.2.0b1",
+                recordSuccessfulCheck: { _ in successfulChecks += 1 },
+                fetchReleases: { requests += 1; return [makeRelease(tag: tag)] },
+                recordAvailableRelease: { cached = $0 })
+            await checker.checkForUpdates(includePrereleases: includePrereleases)
+            assert(requests == 1 && successfulChecks == 1, "A valid beta build must perform the check")
+            assert(!checker.isChecking)
+            assert(checker.availableRelease?.tagName == expected)
+            assert(cached?.tagName == expected)
+            if let expected {
+                guard case .updateAvailable(let release) = checker.state else {
+                    preconditionFailure("Expected beta-build update: \(expected)")
+                }
+                assert(release.tagName == expected)
+            } else {
+                guard case .upToDate = checker.state else {
+                    preconditionFailure("Expected upToDate for beta-build candidate: \(tag)")
+                }
+            }
+        }
 
         // MARK: - UpdateChecker: Invalid Current Version (nil)
 

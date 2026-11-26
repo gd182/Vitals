@@ -21,7 +21,23 @@ struct UpdateCheckerCacheTests {
             ("0.1.0", release("invalid"), false, nil),
             ("0.1.0", release(draft: true), false, nil),
             ("0.1.0", release(prerelease: true), false, nil),
-            ("0.1.0", release(prerelease: true), true, "0.2.0")
+            ("0.1.0", release(prerelease: true), true, "0.2.0"),
+            ("wrong", release(), false, nil),
+            ("0.2.0b1", release("v0.2.0"), false, "v0.2.0"),
+            ("0.2.0b1", release("v0.2.0"), true, "v0.2.0"),
+            ("0.2.0b1", release("v0.2.0b2"), false, nil),
+            ("0.2.0b1", release("v0.2.0b2"), true, "v0.2.0b2"),
+            ("0.2.0b1", release("v0.2.0-beta.2"), false, nil),
+            ("0.2.0b1", release("v0.2.0-beta.2"), true, "v0.2.0-beta.2"),
+            ("0.2.0b1", release("v0.2.0b2", prerelease: true), false, nil),
+            ("0.2.0b1", release("v0.2.0b2", prerelease: true), true, "v0.2.0b2"),
+            ("0.2.0b1", release("v0.2.0-beta.1"), true, nil),
+            ("0.2.0b1", release("v0.2.0a9"), true, nil),
+            ("0.2.0b1", release("v0.2.0rc1"), true, "v0.2.0rc1"),
+            ("0.2.0b1", release("v0.3.0b1"), false, nil),
+            ("0.2.0b1", release("v0.3.0b1"), true, "v0.3.0b1"),
+            ("0.2.0", release("v0.3.0b1"), false, nil),
+            ("0.2.0", release("v0.3.0b1"), true, "v0.3.0b1")
         ]
         for (current, cached, includePrereleases, expected) in cases {
             var requests = 0

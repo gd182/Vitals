@@ -1,3 +1,10 @@
+//
+//  MetricIndicator.swift
+//  Vitals
+//
+//  Created by gd182 on 11/8/26.
+//
+
 import SwiftUI
 
 struct MetricIndicator: View {
@@ -8,7 +15,8 @@ struct MetricIndicator: View {
     var metric: IndicatorMetric = .cpuUsage
     var numericText: String? = nil
     var numericSubtitle: Text? = nil
-    @AppStorage("panelCompact") private var compact = true
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
 
     var body: some View {
         Group {

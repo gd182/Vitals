@@ -1,3 +1,10 @@
+//
+//  MenuBarSettingsView.swift
+//  Vitals
+//
+//  Created by gd182 on 10/2/26.
+//
+
 import SwiftUI
 
 struct MenuBarSettingsView: View {
@@ -10,10 +17,14 @@ struct MenuBarSettingsView: View {
 }
 
 struct MenuBarModuleControls: View {
-    @AppStorage("menuBarCPU") private var cpu = true
-    @AppStorage("menuBarRAM") private var ram = true
-    @AppStorage("menuBarGPU") private var gpu = true
-    @AppStorage("menuBarANE") private var ane = false
+    @AppStorage(PreferenceKeys.menuBarCPU)
+    private var cpu = PreferenceDefaults.menuBarCPU
+    @AppStorage(PreferenceKeys.menuBarRAM)
+    private var ram = PreferenceDefaults.menuBarRAM
+    @AppStorage(PreferenceKeys.menuBarGPU)
+    private var gpu = PreferenceDefaults.menuBarGPU
+    @AppStorage(PreferenceKeys.menuBarANE)
+    private var ane = PreferenceDefaults.menuBarANE
 
     var body: some View {
         Section("settings_modules") {

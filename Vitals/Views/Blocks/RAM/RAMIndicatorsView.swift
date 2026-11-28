@@ -2,17 +2,18 @@
 //  RAMIndicatorsView.swift
 //  Vitals
 //
-//  Created by Алексей on 8/22/26.
+//  Created by gd182 on 8/22/26.
 //
 
 import SwiftUI
 
 
 struct RAMIndicatorsView: View {
-    @AppStorage("ramIndicatorStyle")
-        private var ramIndicatorStyle: IndicatorStyle = .ring
+    @AppStorage(PreferenceKeys.ramIndicatorStyle)
+    private var ramIndicatorStyle: IndicatorStyle = IndicatorStyle.defaultValue
     @EnvironmentObject var vm: SystemViewModel
-    @AppStorage("panelCompact") private var compact = true
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
     
     var body: some View {
         HStack {

@@ -1,8 +1,16 @@
+//
+//  RAMProcessesView.swift
+//  Vitals
+//
+//  Created by gd182 on 8/22/26.
+//
+
 import SwiftUI
 
 struct RAMProcessesView: View {
     @EnvironmentObject var vm: SystemViewModel
-    @AppStorage("ramProcessVisibleRows") private var visibleRows = ProcessListLayout.defaultVisibleRows
+    @AppStorage(PreferenceKeys.ramProcessVisibleRows)
+    private var visibleRows = ProcessListLayout.defaultVisibleRows
 
     var body: some View {
         VStack(spacing: 0) {

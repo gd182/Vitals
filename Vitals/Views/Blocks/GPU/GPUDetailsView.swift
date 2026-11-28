@@ -2,14 +2,15 @@
 //  GPUDetailsView.swift
 //  Vitals
 //
-//  Created by Алексей on 8/20/26.
+//  Created by gd182 on 8/20/26.
 //
 
 import SwiftUI
 
 struct GPUDetailsView: View {
     @EnvironmentObject var vm: SystemViewModel
-    @AppStorage("panelCompact") private var compact = true
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
     
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 4 : 8) {

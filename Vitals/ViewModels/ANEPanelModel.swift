@@ -1,8 +1,13 @@
+//
+//  ANEPanelModel.swift
+//  Vitals
+//
+//  Created by gd182 on 11/24/26.
+//
+
 import Foundation
 import Combine
 
-// Uses ANE Lab's typed bridge/session. Scheduling and sleep notifications belong
-// to SystemViewModel, not to a second timer or workspace observer here.
 @MainActor
 final class ANEPanelModel: ObservableObject {
     @Published private(set) var snapshot: ANESnapshot?
@@ -25,8 +30,8 @@ final class ANEPanelModel: ObservableObject {
     private var sleeping = false
 
     init(session: ANEMonitorSession, defaults: UserDefaults = .standard) {
-        historyPeriod = ANEHistoryPeriod(rawValue: defaults.integer(forKey: "aneHistoryPeriod")) ?? .minute
-        pollInterval = ANEPollInterval(rawValue: defaults.integer(forKey: "anePollIntervalMS")) ?? .normal
+        historyPeriod = ANEHistoryPeriod(rawValue: defaults.integer(forKey: PreferenceKeys.aneHistoryPeriod)) ?? ANEHistoryPeriod.defaultValue
+        pollInterval = ANEPollInterval(rawValue: defaults.integer(forKey: PreferenceKeys.anePollIntervalMS)) ?? ANEPollInterval.defaultValue
         self.session = session
         self.defaults = defaults
     }
@@ -46,14 +51,14 @@ final class ANEPanelModel: ObservableObject {
     func setHistoryPeriod(_ value: ANEHistoryPeriod) {
         guard historyPeriod != value else { return }
         historyPeriod = value
-        defaults.set(value.rawValue, forKey: "aneHistoryPeriod")
+        defaults.set(value.rawValue, forKey: PreferenceKeys.aneHistoryPeriod)
         rediscover()
     }
 
     func setPollInterval(_ value: ANEPollInterval) {
         guard pollInterval != value else { return }
         pollInterval = value
-        defaults.set(value.rawValue, forKey: "anePollIntervalMS")
+        defaults.set(value.rawValue, forKey: PreferenceKeys.anePollIntervalMS)
         rediscover()
     }
 

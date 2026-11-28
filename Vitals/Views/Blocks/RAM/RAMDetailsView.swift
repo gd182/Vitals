@@ -2,24 +2,28 @@
 //  RAMDetailsView.swift
 //  Vitals
 //
-//  Created by Алексей on 8/22/26.
+//  Created by gd182 on 8/22/26.
 //
 
 import SwiftUI
 
 struct RAMDetailsView: View {
     @EnvironmentObject var vm: SystemViewModel
-    @AppStorage("panelCompact") private var compact = true
-    @AppStorage("ramShowSwap") private var showSwap = true
-    @AppStorage("ramShowMemoryPressure") private var showMemoryPressure = true
-    @AppStorage("ramShowMemoryBreakdown") private var showBreakdown = true
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
+    @AppStorage(PreferenceKeys.ramShowSwap)
+    private var showSwap = PreferenceDefaults.ramShowSwap
+    @AppStorage(PreferenceKeys.ramShowMemoryPressure)
+    private var showMemoryPressure = PreferenceDefaults.ramShowMemoryPressure
+    @AppStorage(PreferenceKeys.ramShowMemoryBreakdown)
+    private var showBreakdown = PreferenceDefaults.ramShowMemoryBreakdown
     let indicatorsVisible: Bool
 
-    @AppStorage("ramIndicatorStyle")
-    private var indicatorStyle: IndicatorStyle = .ring
+    @AppStorage(PreferenceKeys.ramIndicatorStyle)
+    private var indicatorStyle: IndicatorStyle = IndicatorStyle.defaultValue
 
-    @AppStorage("ramRepeatIndicatorValues")
-    private var repeatIndicatorValues = true
+    @AppStorage(PreferenceKeys.ramRepeatIndicatorValues)
+    private var repeatIndicatorValues = PreferenceDefaults.ramRepeatIndicatorValues
 
     private var showsUsedAndTotal: Bool {
         RAMDetailsLayout.showsUsedAndTotal(

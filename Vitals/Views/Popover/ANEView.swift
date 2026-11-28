@@ -1,3 +1,10 @@
+//
+//  ANEView.swift
+//  Vitals
+//
+//  Created by gd182 on 11/24/26.
+//
+
 import SwiftUI
 
 struct ANEView: View {
@@ -19,7 +26,8 @@ struct ANEView: View {
 
 struct ANEStateView: View {
     @ObservedObject var model: ANEPanelModel
-    @AppStorage("panelCompact") private var compact = true
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
 
     var body: some View {
         VStack(spacing: 4) {
@@ -36,7 +44,8 @@ struct ANEStateView: View {
 
 struct ANEDetailsView: View {
     @ObservedObject var model: ANEPanelModel
-    @AppStorage("panelCompact") private var compact = true
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
 
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 4 : 8) {
@@ -71,8 +80,10 @@ struct ANEDetailsView: View {
 
 struct ANEPowerHistoryView: View {
     @ObservedObject var model: ANEPanelModel
-    @AppStorage("chart_ANE.height") private var height = 60.0
-    @AppStorage("panelCompact") private var compact = true
+    @AppStorage(PreferenceKeys.chartHeight(namespace: "chart_ANE"))
+    private var height = PreferenceDefaults.chartHeight
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
 
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 4 : 8) {
@@ -111,10 +122,14 @@ struct ANEPowerHistoryView: View {
 struct ANESettingsView: View {
     @ObservedObject var model: ANEPanelModel
     var history = false
-    @AppStorage("chart_ANE.height") private var height = 60.0
-    @AppStorage("chart_ANE.showScale") private var showScale = true
-    @AppStorage("chart_ANE.showGrid") private var showGrid = true
-    @AppStorage("chart_ANE.lineWidth") private var lineWidth = 1.5
+    @AppStorage(PreferenceKeys.chartHeight(namespace: "chart_ANE"))
+    private var height = PreferenceDefaults.chartHeight
+    @AppStorage(PreferenceKeys.chartShowScale(namespace: "chart_ANE"))
+    private var showScale = PreferenceDefaults.chartShowScale
+    @AppStorage(PreferenceKeys.chartShowGrid(namespace: "chart_ANE"))
+    private var showGrid = PreferenceDefaults.chartShowGrid
+    @AppStorage(PreferenceKeys.chartLineWidth(namespace: "chart_ANE"))
+    private var lineWidth = PreferenceDefaults.chartLineWidth
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -151,9 +166,12 @@ struct ANEHistoryPlot: View {
     var durationNS: UInt64 = ANEHistory.durationNS
     var maximumGapNS: UInt64 = 2_500_000_000
 
-    @AppStorage("chart_ANE.showScale") private var showScale = true
-    @AppStorage("chart_ANE.showGrid") private var showGrid = true
-    @AppStorage("chart_ANE.lineWidth") private var lineWidth = 1.5
+    @AppStorage(PreferenceKeys.chartShowScale(namespace: "chart_ANE"))
+    private var showScale = PreferenceDefaults.chartShowScale
+    @AppStorage(PreferenceKeys.chartShowGrid(namespace: "chart_ANE"))
+    private var showGrid = PreferenceDefaults.chartShowGrid
+    @AppStorage(PreferenceKeys.chartLineWidth(namespace: "chart_ANE"))
+    private var lineWidth = PreferenceDefaults.chartLineWidth
 
     var body: some View {
         HStack(spacing: 6) {

@@ -1,3 +1,10 @@
+//
+//  HistoryChartView.swift
+//  Vitals
+//
+//  Created by gd182 on 7/23/26.
+//
+
 import SwiftUI
 
 struct HistoryChartView: View {
@@ -7,16 +14,26 @@ struct HistoryChartView: View {
     @AppStorage private var height: Double
     @AppStorage private var showScale: Bool
     @AppStorage private var showGrid: Bool
-    @AppStorage("panelCompact") private var compact = true
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
     @State private var cursorIndex: Int?
 
     init(segments: [Segment], namespace: String, unavailableMessage: String? = nil) {
         self.segments = segments
         self.namespace = namespace
         self.unavailableMessage = unavailableMessage
-        _height = AppStorage(wrappedValue: 60, "\(namespace).height")
-        _showScale = AppStorage(wrappedValue: true, "\(namespace).showScale")
-        _showGrid = AppStorage(wrappedValue: true, "\(namespace).showGrid")
+        _height = AppStorage(
+            wrappedValue: PreferenceDefaults.chartHeight,
+            PreferenceKeys.chartHeight(namespace: namespace)
+        )
+        _showScale = AppStorage(
+            wrappedValue: PreferenceDefaults.chartShowScale,
+            PreferenceKeys.chartShowScale(namespace: namespace)
+        )
+        _showGrid = AppStorage(
+            wrappedValue: PreferenceDefaults.chartShowGrid,
+            PreferenceKeys.chartShowGrid(namespace: namespace)
+        )
     }
 
     var body: some View {

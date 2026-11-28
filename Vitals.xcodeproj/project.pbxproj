@@ -32,6 +32,7 @@
 		AC500000000000000000000F /* Vitals/Models/ProcessAccessController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5000000000000000000005 /* Vitals/Models/ProcessAccessController.swift */; };
 		AC5000000000000000000010 /* VitalsProcessHelper in Embed process helper */ = {isa = PBXBuildFile; fileRef = AC5000000000000000000006 /* VitalsProcessHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		AC5000000000000000000021 /* Helpers/ProcessMonitor/BuildInstaller.sh in Embed local installer builder */ = {isa = PBXBuildFile; fileRef = AC5000000000000000000020 /* Helpers/ProcessMonitor/BuildInstaller.sh */; };
+		AA1000000000000000000038 /* Vitals/Models/PreferenceKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000039 /* Vitals/Models/PreferenceKeys.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -98,12 +99,14 @@
 		AC5000000000000000000005 /* Vitals/Models/ProcessAccessController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/ProcessAccessController.swift; sourceTree = SOURCE_ROOT; };
 		AC5000000000000000000006 /* VitalsProcessHelper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; path = VitalsProcessHelper; sourceTree = BUILT_PRODUCTS_DIR; };
 		AC5000000000000000000020 /* Helpers/ProcessMonitor/BuildInstaller.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = Helpers/ProcessMonitor/BuildInstaller.sh; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000039 /* Vitals/Models/PreferenceKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/PreferenceKeys.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		0EE8BC3A30842FD500FC73FD /* Exceptions for "Vitals" folder in "VitalsTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Models/PreferenceKeys.swift,
 				Models/AppVersion.swift,
 				Models/GitHubRelease.swift,
 				Models/UpdateCheckPolicy.swift,
@@ -216,6 +219,7 @@
 				AA1000000000000000000026 /* Vitals/Utils/HistoryData.swift */,
 				AA1000000000000000000027 /* Vitals/ViewModels/SystemViewModel.swift */,
 				AA1000000000000000000028 /* Vitals/Services/MonitorWorker.swift */,
+				AA1000000000000000000039 /* Vitals/Models/PreferenceKeys.swift */,
 				AA1000000000000000000037 /* Vitals/Models/MenuBarModule.swift */,
 			);
 			name = "Monitoring check sources";
@@ -403,6 +407,7 @@
 				AA1000000000000000000016 /* Vitals/Utils/HistoryData.swift in Sources */,
 				AA1000000000000000000017 /* Vitals/ViewModels/SystemViewModel.swift in Sources */,
 				AA1000000000000000000018 /* Vitals/Services/MonitorWorker.swift in Sources */,
+				AA1000000000000000000038 /* Vitals/Models/PreferenceKeys.swift in Sources */,
 				AA1000000000000000000019 /* Vitals/Models/MenuBarModule.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -1,3 +1,10 @@
+//
+//  ProcessAccessController.swift
+//  Vitals
+//
+//  Created by gd182 on 11/26/26.
+//
+
 import AppKit
 import Combine
 import Security
@@ -100,7 +107,7 @@ final class ProcessAccessController: ObservableObject {
         guard !busy else { return }
         let serviceStatus = status()
         serviceRegistered = serviceStatus == .enabled || serviceStatus == .requiresApproval
-        guard defaults.bool(forKey: "expandedProcessAccess") else { return }
+        guard defaults.bool(forKey: PreferenceKeys.expandedProcessAccess) else { return }
         guard capability() != nil else { changeMode(false, state: .signingUnavailable); return }
         guard installationMatches() else { changeMode(false, state: .installationRequired); return }
         switch serviceStatus {
@@ -118,7 +125,7 @@ final class ProcessAccessController: ObservableObject {
             return
         }
         if !enabled {
-            defaults.set(false, forKey: "expandedProcessAccess")
+            defaults.set(false, forKey: PreferenceKeys.expandedProcessAccess)
             changeMode(false, state: .ordinary)
             if status() == .notRegistered || status() == .notFound { return }
         }
@@ -129,13 +136,13 @@ final class ProcessAccessController: ObservableObject {
                 try await register(enabled)
             }
             serviceRegistered = status() == .enabled || status() == .requiresApproval
-            defaults.set(enabled, forKey: "expandedProcessAccess")
+            defaults.set(enabled, forKey: PreferenceKeys.expandedProcessAccess)
             if enabled && !installationMatches() { throw ProcessAccessError.invalidReply }
             if !enabled { changeMode(false, state: .ordinary) }
             else if status() == .enabled { changeMode(true, state: .approved) }
             else { changeMode(false, state: .approval) }
         } catch CocoaError.userCancelled {
-            defaults.set(false, forKey: "expandedProcessAccess")
+            defaults.set(false, forKey: PreferenceKeys.expandedProcessAccess)
             serviceRegistered = status() == .enabled || status() == .requiresApproval
             changeMode(false, state: .ordinary)
         } catch {
@@ -330,7 +337,7 @@ nonisolated enum ProcessServiceInstallation {
     }
 
     static func authorizedInstall(package: URL, enable: Bool) throws {
-        let language = UserDefaults.standard.string(forKey: "appLanguage") ?? "en"
+        let language = UserDefaults.standard.string(forKey: PreferenceKeys.appLanguage) ?? PreferenceDefaults.appLanguage
         let bundle = Bundle.main.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .main
         let key = enable ? "process_access_authorize_install" : "process_access_authorize_remove"
         let prompt = bundle.localizedString(forKey: key, value: nil, table: nil)

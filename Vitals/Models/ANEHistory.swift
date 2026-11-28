@@ -1,3 +1,10 @@
+//
+//  ANEHistory.swift
+//  Vitals
+//
+//  Created by gd182 on 11/24/26.
+//
+
 import Foundation
 
 nonisolated struct ANEHistoryPoint: Sendable {
@@ -49,11 +56,17 @@ nonisolated struct ANEHistory: Sendable {
 
 nonisolated enum ANEHistoryPeriod: Int, CaseIterable, Sendable {
     case minute = 60, fiveMinutes = 300
+
+    static let defaultValue: Self = .minute
+
     var durationNS: UInt64 { UInt64(rawValue) * 1_000_000_000 }
     var label: String { self == .minute ? "ane_period_minute" : "ane_period_five_minutes" }
 }
 
 nonisolated enum ANEPollInterval: Int, CaseIterable, Sendable {
     case fast = 500, normal = 1000, relaxed = 2000
+
+    static let defaultValue: Self = .normal
+
     var seconds: Double { Double(rawValue) / 1000 }
 }

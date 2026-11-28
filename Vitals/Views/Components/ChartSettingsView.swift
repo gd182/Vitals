@@ -1,3 +1,10 @@
+//
+//  ChartSettingsView.swift
+//  Vitals
+//
+//  Created by gd182 on 8/23/26.
+//
+
 import SwiftUI
 
 struct ChartSettingsView: View {
@@ -21,11 +28,26 @@ struct ChartControlsView: View {
 
     init(namespace: String) {
         self.namespace = namespace
-        _lineWidth = AppStorage(wrappedValue: 1.5, "\(namespace).lineWidth")
-        _height = AppStorage(wrappedValue: 60, "\(namespace).height")
-        _transitionWidth = AppStorage(wrappedValue: 20, "\(namespace).transitionWidth")
-        _showScale = AppStorage(wrappedValue: true, "\(namespace).showScale")
-        _showGrid = AppStorage(wrappedValue: true, "\(namespace).showGrid")
+        _lineWidth = AppStorage(
+            wrappedValue: PreferenceDefaults.chartLineWidth,
+            PreferenceKeys.chartLineWidth(namespace: namespace)
+        )
+        _height = AppStorage(
+            wrappedValue: PreferenceDefaults.chartHeight,
+            PreferenceKeys.chartHeight(namespace: namespace)
+        )
+        _transitionWidth = AppStorage(
+            wrappedValue: PreferenceDefaults.chartTransitionWidth,
+            PreferenceKeys.chartTransitionWidth(namespace: namespace)
+        )
+        _showScale = AppStorage(
+            wrappedValue: PreferenceDefaults.chartShowScale,
+            PreferenceKeys.chartShowScale(namespace: namespace)
+        )
+        _showGrid = AppStorage(
+            wrappedValue: PreferenceDefaults.chartShowGrid,
+            PreferenceKeys.chartShowGrid(namespace: namespace)
+        )
         colors = UsageColorPreferences(group: .charts, namespace: namespace)
     }
 
@@ -54,12 +76,12 @@ struct ChartControlsView: View {
             HStack {
                 Spacer()
                 Button {
-                    lineWidth = 1.5
-                    height = 60
-                    transitionWidth = 20
-                    colors.mode = .thresholds
-                    showScale = true
-                    showGrid = true
+                    lineWidth = PreferenceDefaults.chartLineWidth
+                    height = PreferenceDefaults.chartHeight
+                    transitionWidth = PreferenceDefaults.chartTransitionWidth
+                    colors.mode = UsageColorMode.defaultValue
+                    showScale = PreferenceDefaults.chartShowScale
+                    showGrid = PreferenceDefaults.chartShowGrid
                 } label: { Image(systemName: "arrow.counterclockwise") }
                 .help("panel_reset")
             }

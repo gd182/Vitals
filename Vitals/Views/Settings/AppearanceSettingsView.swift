@@ -1,22 +1,42 @@
+//
+//  AppearanceSettingsView.swift
+//  Vitals
+//
+//  Created by gd182 on 8/23/26.
+//
+
 import SwiftUI
 
 struct AppearanceSettingsView: View {
-    @AppStorage("appearance") private var appearance = "system"
-    @AppStorage("panelWidth") private var panelWidth: Double = 360
+    @AppStorage(PreferenceKeys.appearance)
+    private var appearance = PreferenceDefaults.appearance
+    @AppStorage(PreferenceKeys.panelWidth)
+    private var panelWidth: Double = PreferenceDefaults.panelWidth
     @State private var chart = "chart_CPU"
-    @AppStorage("panelCompact") private var compact = true
-    @AppStorage("panelSectionTitles") private var sectionTitles = true
-    @AppStorage("chartFill") private var chartFill = true
-    @AppStorage("ramShowSwap") private var showSwap = true
-    @AppStorage("ramShowMemoryBreakdown") private var showMemoryBreakdown = true
-    @AppStorage("ramShowMemoryPressure") private var showMemoryPressure = true
-    @AppStorage("ramRepeatIndicatorValues") private var repeatIndicatorValues = true
-    @AppStorage("ramIndicatorStyle")
-        private var ramIndicatorStyle: IndicatorStyle = .ring
-    @AppStorage("cpuIndicatorStyle") private var cpuIndicatorStyle: IndicatorStyle = .ring
-    @AppStorage("gpuIndicatorStyle") private var gpuIndicatorStyle: IndicatorStyle = .ring
-    @AppStorage("cpuProcessVisibleRows") private var cpuProcessRows = ProcessListLayout.defaultVisibleRows
-    @AppStorage("ramProcessVisibleRows") private var ramProcessRows = ProcessListLayout.defaultVisibleRows
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
+    @AppStorage(PreferenceKeys.panelSectionTitles)
+    private var sectionTitles = PreferenceDefaults.panelSectionTitles
+    @AppStorage(PreferenceKeys.chartFill)
+    private var chartFill = PreferenceDefaults.chartFill
+    @AppStorage(PreferenceKeys.ramShowSwap)
+    private var showSwap = PreferenceDefaults.ramShowSwap
+    @AppStorage(PreferenceKeys.ramShowMemoryBreakdown)
+    private var showMemoryBreakdown = PreferenceDefaults.ramShowMemoryBreakdown
+    @AppStorage(PreferenceKeys.ramShowMemoryPressure)
+    private var showMemoryPressure = PreferenceDefaults.ramShowMemoryPressure
+    @AppStorage(PreferenceKeys.ramRepeatIndicatorValues)
+    private var repeatIndicatorValues = PreferenceDefaults.ramRepeatIndicatorValues
+    @AppStorage(PreferenceKeys.ramIndicatorStyle)
+    private var ramIndicatorStyle: IndicatorStyle = IndicatorStyle.defaultValue
+    @AppStorage(PreferenceKeys.cpuIndicatorStyle)
+    private var cpuIndicatorStyle: IndicatorStyle = IndicatorStyle.defaultValue
+    @AppStorage(PreferenceKeys.gpuIndicatorStyle)
+    private var gpuIndicatorStyle: IndicatorStyle = IndicatorStyle.defaultValue
+    @AppStorage(PreferenceKeys.cpuProcessVisibleRows)
+    private var cpuProcessRows = ProcessListLayout.defaultVisibleRows
+    @AppStorage(PreferenceKeys.ramProcessVisibleRows)
+    private var ramProcessRows = ProcessListLayout.defaultVisibleRows
 
     private var palette = UsagePalette()
 
@@ -57,7 +77,7 @@ struct AppearanceSettingsView: View {
                     IndicatorStylePicker(style: $cpuIndicatorStyle)
                     processRowsStepper($cpuProcessRows)
                     Button {
-                        cpuIndicatorStyle = .ring
+                        cpuIndicatorStyle = IndicatorStyle.defaultValue
                         cpuProcessRows = ProcessListLayout.defaultVisibleRows
                     } label: {
                         Image(systemName: "arrow.counterclockwise")
@@ -74,11 +94,11 @@ struct AppearanceSettingsView: View {
                     Toggle("memory_swap_used", isOn: $showSwap)
                     Toggle("memory_pressure", isOn: $showMemoryPressure)
                     Button {
-                            showMemoryBreakdown = true
-                            showSwap = true
-                            showMemoryPressure = true
-                            ramIndicatorStyle = .ring
-                            repeatIndicatorValues = true
+                            showMemoryBreakdown = PreferenceDefaults.ramShowMemoryBreakdown
+                            showSwap = PreferenceDefaults.ramShowSwap
+                            showMemoryPressure = PreferenceDefaults.ramShowMemoryPressure
+                            ramIndicatorStyle = IndicatorStyle.defaultValue
+                            repeatIndicatorValues = PreferenceDefaults.ramRepeatIndicatorValues
                             ramProcessRows = ProcessListLayout.defaultVisibleRows
                         } label: { Image(systemName: "arrow.counterclockwise") }
                         .help("panel_reset")
@@ -86,7 +106,7 @@ struct AppearanceSettingsView: View {
                 }
                 Section("GPU") {
                     IndicatorStylePicker(style: $gpuIndicatorStyle)
-                    Button { gpuIndicatorStyle = .ring } label: {
+                    Button { gpuIndicatorStyle = IndicatorStyle.defaultValue } label: {
                         Image(systemName: "arrow.counterclockwise")
                     }
                     .help("panel_reset")

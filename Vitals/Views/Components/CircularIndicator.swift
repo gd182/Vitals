@@ -1,14 +1,24 @@
+//
+//  CircularIndicator.swift
+//  Vitals
+//
+//  Created by gd182 on 8/23/26.
+//
+
 import SwiftUI
 
 struct CircularIndicator: View {
     var value: Double?
     var text: String
     var label: LocalizedStringKey
-    @AppStorage("panelCompact") private var compact = true
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
     private var colors: UsageColorPreferences
     private var palette = UsagePalette()
-    @AppStorage("warningThreshold") private var warningThreshold: Double = 50
-    @AppStorage("criticalThreshold") private var criticalThreshold: Double = 80
+    @AppStorage(PreferenceKeys.warningThreshold)
+    private var warningThreshold: Double = PreferenceDefaults.warningThreshold
+    @AppStorage(PreferenceKeys.criticalThreshold)
+    private var criticalThreshold: Double = PreferenceDefaults.criticalThreshold
 
     init(value: Double?, text: String, label: LocalizedStringKey, metric: IndicatorMetric = .cpuUsage) {
         self.value = value

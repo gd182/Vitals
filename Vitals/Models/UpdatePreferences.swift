@@ -12,32 +12,32 @@ final class UpdatePreferences {
     private let defaults: UserDefaults
     var checkInterval: UpdateCheckInterval {
         get {
-            guard let rawValue = defaults.object(forKey: "automaticUpdateCheckInterval") as? Int,
+            guard let rawValue = defaults.object(forKey: PreferenceKeys.automaticUpdateCheckInterval) as? Int,
                 let interval = UpdateCheckInterval(rawValue: rawValue) else {
-                return .daily
+                return UpdateCheckInterval.defaultValue
             }
             return interval
         }
         set {
-            defaults.set(newValue.rawValue, forKey: "automaticUpdateCheckInterval")
+            defaults.set(newValue.rawValue, forKey: PreferenceKeys.automaticUpdateCheckInterval)
         }
     }
     var cachedRelease: GitHubRelease? {
         get {
-            guard let data = defaults.data(forKey: "cachedUpdateRelease") else {
+            guard let data = defaults.data(forKey: PreferenceKeys.cachedUpdateRelease) else {
                 return nil
             }
 
             do {
                 return try JSONDecoder().decode(GitHubRelease.self, from: data)
             } catch {
-                defaults.removeObject(forKey: "cachedUpdateRelease")
+                defaults.removeObject(forKey: PreferenceKeys.cachedUpdateRelease)
                 return nil
             }
         }
         set {
             guard let newValue else {
-                defaults.removeObject(forKey: "cachedUpdateRelease")
+                defaults.removeObject(forKey: PreferenceKeys.cachedUpdateRelease)
                 return
             }
 
@@ -45,12 +45,12 @@ final class UpdatePreferences {
                 return
             }
 
-            defaults.set(data, forKey: "cachedUpdateRelease")
+            defaults.set(data, forKey: PreferenceKeys.cachedUpdateRelease)
         }
     }
 
     var lastSuccessfulCheck: Date? {
-        defaults.object(forKey: "lastSuccessfulUpdateCheck") as? Date
+        defaults.object(forKey: PreferenceKeys.lastSuccessfulUpdateCheck) as? Date
     }
 
     init(defaults: UserDefaults = .standard) {
@@ -59,35 +59,35 @@ final class UpdatePreferences {
 
     var automaticChecksEnabled: Bool {
         get {
-            defaults.bool(forKey: "automaticUpdateChecks")
+            defaults.bool(forKey: PreferenceKeys.automaticUpdateChecks)
         }
         set {
-            defaults.set(newValue, forKey: "automaticUpdateChecks")
+            defaults.set(newValue, forKey: PreferenceKeys.automaticUpdateChecks)
         }
     }
 
     var lastAttempt: Date? {
-        defaults.object(forKey: "lastAutomaticUpdateAttempt") as? Date
+        defaults.object(forKey: PreferenceKeys.lastAutomaticUpdateAttempt) as? Date
     }
 
     var skippedVersion: String? {
         get {
-            defaults.string(forKey: "skippedUpdateVersion")
+            defaults.string(forKey: PreferenceKeys.skippedUpdateVersion)
         }
         set {
             if let newValue {
-                defaults.set(newValue, forKey: "skippedUpdateVersion")
+                defaults.set(newValue, forKey: PreferenceKeys.skippedUpdateVersion)
             } else {
-                defaults.removeObject(forKey: "skippedUpdateVersion")
+                defaults.removeObject(forKey: PreferenceKeys.skippedUpdateVersion)
             }
         }
     }
 
     func recordAttempt(at date: Date) {
-        defaults.set(date, forKey: "lastAutomaticUpdateAttempt")
+        defaults.set(date, forKey: PreferenceKeys.lastAutomaticUpdateAttempt)
     }
 
     func recordSuccessfulCheck(at date: Date) {
-        defaults.set(date, forKey: "lastSuccessfulUpdateCheck")
+        defaults.set(date, forKey: PreferenceKeys.lastSuccessfulUpdateCheck)
     }
 }

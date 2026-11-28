@@ -1,8 +1,16 @@
+//
+//  SetupView.swift
+//  Vitals
+//
+//  Created by gd182 on 10/2/26.
+//
+
 import SwiftUI
 
 struct SetupView: View {
     @EnvironmentObject private var langManager: LanguageManager
-    @AppStorage("backgroundUpdateInterval") private var backgroundInterval: Double?
+    @AppStorage(PreferenceKeys.backgroundUpdateInterval)
+    private var backgroundInterval: Double?
     let complete: () -> Void
 
     var body: some View {

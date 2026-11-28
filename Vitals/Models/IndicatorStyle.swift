@@ -8,4 +8,6 @@
 nonisolated enum IndicatorStyle: String, CaseIterable {
     case ring
     case value
+
+    static let defaultValue: Self = .ring
 }

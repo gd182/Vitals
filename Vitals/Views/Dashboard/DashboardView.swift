@@ -2,7 +2,7 @@
 //  DashboardView.swift
 //  Vitals
 //
-//  Created by Алексей on 6/29/26.
+//  Created by gd182 on 6/29/26.
 //
 
 import SwiftUI
@@ -17,9 +17,12 @@ struct DashboardView: View {
     @Environment(\.openSettings) var openSettings
     @EnvironmentObject private var updateChecker: UpdateChecker
     
-    @AppStorage("panelWidth") private var panelWidth: Double = 360
-    @AppStorage("panelCompact") private var compact = true
-    @AppStorage("panelSectionTitles") private var sectionTitles = true
+    @AppStorage(PreferenceKeys.panelWidth)
+    private var panelWidth: Double = PreferenceDefaults.panelWidth
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
+    @AppStorage(PreferenceKeys.panelSectionTitles)
+    private var sectionTitles = PreferenceDefaults.panelSectionTitles
     @State private var contentHeight: CGFloat = 480
 
     private var headerHeight: CGFloat { compact ? 36 : 52 }

@@ -2,7 +2,7 @@
 //  DashboardConfig.swift
 //  Vitals
 //
-//  Created by Алексей on 6/29/26.
+//  Created by gd182 on 6/29/26.
 //
 
 import SwiftUI
@@ -11,9 +11,9 @@ import Combine
 class DashboardConfig : ObservableObject {
     private let defaults: UserDefaults
     var namespace: String
-    @Published var order: [String] = [] {
+    @Published var order: [String] = PreferenceDefaults.blockOrder {
         didSet {
-            defaults.set(order, forKey: "\(namespace).order")
+            defaults.set(order, forKey: PreferenceKeys.blockOrder(namespace: namespace))
         }
     }
     
@@ -21,15 +21,19 @@ class DashboardConfig : ObservableObject {
     init(namespace: String, defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.namespace = namespace
-        self.order = defaults.stringArray(forKey: "\(namespace).order") ?? []
+        self.order = defaults.stringArray(
+            forKey: PreferenceKeys.blockOrder(namespace: namespace)
+        ) ?? PreferenceDefaults.blockOrder
     }
     
     func isVisible(id: String) -> Bool {
-        defaults.object(forKey: "\(namespace).\(id).visible") as? Bool ?? true
+        defaults.object(
+            forKey: PreferenceKeys.blockVisibility(namespace: namespace, blockID: id)
+        ) as? Bool ?? PreferenceDefaults.blockVisible
     }
     
     func setVisible(id: String, _ isVisible: Bool) {
-        defaults.set(isVisible, forKey: "\(namespace).\(id).visible")
+        defaults.set(isVisible, forKey: PreferenceKeys.blockVisibility(namespace: namespace, blockID: id))
         objectWillChange.send()
 
     }
@@ -41,7 +45,7 @@ class DashboardConfig : ObservableObject {
 
     func reset(ids: [String]) {
         for id in ids {
-            defaults.removeObject(forKey: "\(namespace).\(id).visible")
+            defaults.removeObject(forKey: PreferenceKeys.blockVisibility(namespace: namespace, blockID: id))
         }
         order = ids
     }

@@ -2,7 +2,7 @@
 //  AppDelegate.swift
 //  Vitals
 //
-//  Created by Алексей on 6/17/26.
+//  Created by gd182 on 6/17/26.
 //
 
 import Cocoa
@@ -59,7 +59,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             },
             cachedRelease: preferences.cachedRelease,
             includePrereleases: UserDefaults.standard.bool(
-                forKey: "includePrereleaseUpdates"
+                forKey: PreferenceKeys.includePrereleaseUpdates
             ),
             recordAvailableRelease: { release in
                 preferences.cachedRelease = release
@@ -143,7 +143,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         .store(in: &lifecycleObservers)
 
-        if !UserDefaults.standard.bool(forKey: "hasCompletedSetup") {
+        if !UserDefaults.standard.bool(forKey: PreferenceKeys.hasCompletedSetup) {
             showSetup()
         }
 
@@ -229,7 +229,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let content = SetupView { [weak self] in
             UserDefaults.standard.set(
                 true,
-                forKey: "hasCompletedSetup"
+                forKey: PreferenceKeys.hasCompletedSetup
             )
 
             self?.setupWindow?.close()
@@ -266,7 +266,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func refreshAutomaticUpdates() {
         automaticUpdateScheduler.refresh(
             includePrereleases: UserDefaults.standard.bool(
-                forKey: "includePrereleaseUpdates"
+                forKey: PreferenceKeys.includePrereleaseUpdates
             )
         )
     }
@@ -275,11 +275,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let defaults = UserDefaults.standard
 
         let enabled = defaults.bool(
-            forKey: "automaticUpdateChecks"
+            forKey: PreferenceKeys.automaticUpdateChecks
         )
 
         let prereleases = defaults.bool(
-            forKey: "includePrereleaseUpdates"
+            forKey: PreferenceKeys.includePrereleaseUpdates
         )
 
         let interval = UpdatePreferences(

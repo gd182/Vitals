@@ -70,6 +70,7 @@ xcrun clang++ "${cxx_flags[@]}" -O2 -I Vitals/Core Tests/CoreMetricsTests.cpp \
 "$check_dir/vitals-core-metrics-tests"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
+    Vitals/Models/PreferenceKeys.swift \
     Tests/ProcessAccessTests.swift Vitals/Models/ProcessAccessController.swift \
     Vitals/Models/ProcessUsage.swift -o "$check_dir/process-access-tests"
 "$check_dir/process-access-tests"
@@ -85,6 +86,7 @@ xcrun clang++ "${cxx_flags[@]}" -O2 -fobjc-arc -I Vitals/Core \
 "$check_dir/process-peer-tests"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
+    Vitals/Models/PreferenceKeys.swift \
     Tests/ProcessAuthorizationTests.swift Vitals/Models/ProcessAccessController.swift \
     Vitals/Models/ProcessUsage.swift -o "$check_dir/process-authorization-tests"
 "$check_dir/process-authorization-tests"
@@ -98,6 +100,7 @@ done
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
     -I Vitals/Core/ANEMonitorCore/include \
+    Vitals/Models/PreferenceKeys.swift \
     Tests/MonitoringTests.swift Vitals/Models/MonitoringPreferences.swift \
     Vitals/Models/MenuBarModule.swift \
     Vitals/Services/ANE/*.swift Vitals/Models/ANEHistory.swift Vitals/ViewModels/ANEPanelModel.swift \
@@ -115,6 +118,7 @@ xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache"
 "$check_dir/sensor-tests"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
+    Vitals/Models/PreferenceKeys.swift \
     Tests/ChartColorTests.swift Vitals/Models/UsageColorScale.swift Vitals/Models/UsagePalette.swift \
     Vitals/Models/UsageColorMode.swift Vitals/Models/UsageColorPreferences.swift Vitals/Models/IndicatorMetric.swift \
     Vitals/Utils/CircularBuffer.swift Vitals/Utils/HistoryData.swift \
@@ -123,6 +127,7 @@ xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache"
 "$check_dir/color-tests"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
+    Vitals/Models/PreferenceKeys.swift \
     Tests/SettingsPreferencesTests.swift Vitals/Models/MenuBarPreferences.swift Vitals/Models/DashboardConfig.swift \
     Vitals/Models/IndicatorStyle.swift Vitals/Models/ProcessListLayout.swift \
     Vitals/Models/UsageColorMode.swift Vitals/Models/UsageColorPreferences.swift Vitals/Models/IndicatorMetric.swift \
@@ -130,6 +135,7 @@ xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache"
 "$check_dir/settings-tests"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
+    Vitals/Models/PreferenceKeys.swift \
     Tests/AppearanceControlsTests.swift Vitals/Models/UsageColorMode.swift \
     Vitals/Models/UsageColorPreferences.swift Vitals/Models/IndicatorMetric.swift \
     Vitals/Views/Components/AnchoredColorPicker.swift -o "$check_dir/appearance-controls-tests"

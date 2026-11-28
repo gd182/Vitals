@@ -1,3 +1,10 @@
+//
+//  UsageColorPreferences.swift
+//  Vitals
+//
+//  Created by gd182 on 11/2/26.
+//
+
 import SwiftUI
 
 enum UsageColorGroup {
@@ -22,13 +29,13 @@ private struct IndividualColorModes: DynamicProperty {
 
     init(group: UsageColorGroup, store: UserDefaults?) {
         namespaces = group.namespaces
-        let keys = group.namespaces.map { "\($0).colorMode" }
-        _first = AppStorage(wrappedValue: .thresholds, keys[0], store: store)
-        _second = AppStorage(wrappedValue: .thresholds, keys[1], store: store)
-        _third = AppStorage(wrappedValue: .thresholds, keys[2], store: store)
-        _fourth = AppStorage(wrappedValue: .thresholds, keys[3], store: store)
-        _fifth = AppStorage(wrappedValue: .thresholds, keys[4], store: store)
-        _sixth = AppStorage(wrappedValue: .thresholds, keys[5], store: store)
+        let keys = group.namespaces.map { PreferenceKeys.colorMode(namespace: $0) }
+        _first = AppStorage(wrappedValue: UsageColorMode.defaultValue, keys[0], store: store)
+        _second = AppStorage(wrappedValue: UsageColorMode.defaultValue, keys[1], store: store)
+        _third = AppStorage(wrappedValue: UsageColorMode.defaultValue, keys[2], store: store)
+        _fourth = AppStorage(wrappedValue: UsageColorMode.defaultValue, keys[3], store: store)
+        _fifth = AppStorage(wrappedValue: UsageColorMode.defaultValue, keys[4], store: store)
+        _sixth = AppStorage(wrappedValue: UsageColorMode.defaultValue, keys[5], store: store)
     }
 
     func setAll(_ mode: UsageColorMode) {
@@ -51,11 +58,21 @@ struct UsageColorPreferences: DynamicProperty {
     @AppStorage private var localMode: UsageColorMode
     private var individualModes: IndividualColorModes
     init(group: UsageColorGroup, namespace: String, store: UserDefaults? = nil) {
-        _synchronized = AppStorage(wrappedValue: group == .indicators,
-                                  group == .charts ? "syncChartColors" : "syncIndicatorColors", store: store)
-        _sharedMode = AppStorage(wrappedValue: .thresholds,
-                                group == .charts ? "chartColorMode" : "indicatorColorMode", store: store)
-        _localMode = AppStorage(wrappedValue: .thresholds, "\(namespace).colorMode", store: store)
+        _synchronized = AppStorage(
+            wrappedValue: group == .charts ? PreferenceDefaults.syncChartColors : PreferenceDefaults.syncIndicatorColors,
+            group == .charts ? PreferenceKeys.syncChartColors : PreferenceKeys.syncIndicatorColors,
+            store: store
+        )
+        _sharedMode = AppStorage(
+            wrappedValue: UsageColorMode.defaultValue,
+            group == .charts ? PreferenceKeys.chartColorMode : PreferenceKeys.indicatorColorMode,
+            store: store
+        )
+        _localMode = AppStorage(
+            wrappedValue: UsageColorMode.defaultValue,
+            PreferenceKeys.colorMode(namespace: namespace),
+            store: store
+        )
         individualModes = IndividualColorModes(group: group, store: store)
     }
 
@@ -72,9 +89,9 @@ struct UsageColorPreferences: DynamicProperty {
 
     func resetModes(for namespaces: [String]) {
         if synchronized {
-            sharedMode = .thresholds
+            sharedMode = UsageColorMode.defaultValue
         } else {
-            individualModes.set(.thresholds, for: Set(namespaces))
+            individualModes.set(UsageColorMode.defaultValue, for: Set(namespaces))
         }
     }
 

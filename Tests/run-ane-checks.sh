@@ -16,6 +16,7 @@ xcrun clang++ -std=gnu++23 -mmacosx-version-min=14.6 -O2 -I "$ane_core/include" 
 "$ane_checks/core-tests"
 xcrun swiftc -swift-version 6 -strict-concurrency=complete -target "$(uname -m)-apple-macos14.6" \
     -module-cache-path "$ane_checks/swift-cache" -I "$ane_core/include" \
+    Vitals/Models/PreferenceKeys.swift \
     Tests/ANETabTests.swift Vitals/Services/ANE/*.swift Vitals/Models/ANEHistory.swift \
     Vitals/ViewModels/ANEPanelModel.swift "${objects[@]}" \
     -Xlinker -lc++ -framework IOKit -framework CoreFoundation -o "$ane_checks/swift-tests"

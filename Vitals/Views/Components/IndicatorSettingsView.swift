@@ -1,3 +1,10 @@
+//
+//  IndicatorSettingsView.swift
+//  Vitals
+//
+//  Created by gd182 on 11/8/26.
+//
+
 import SwiftUI
 
 struct IndicatorStylePicker: View {
@@ -28,23 +35,23 @@ struct IndicatorSettingsView: View {
         switch module {
         case .cpu:
             metrics = [.cpuUsage, .cpuTemperature]
-            styleKey = "cpuIndicatorStyle"
+            styleKey = PreferenceKeys.cpuIndicatorStyle
         case .ram:
             metrics = [.ramUsage]
-            styleKey = "ramIndicatorStyle"
+            styleKey = PreferenceKeys.ramIndicatorStyle
         case .gpu:
             metrics = [.gpuUsage, .gpuRender, .gpuTiler]
-            styleKey = "gpuIndicatorStyle"
+            styleKey = PreferenceKeys.gpuIndicatorStyle
         }
         self.metrics = metrics
-        _style = AppStorage(wrappedValue: .ring, styleKey)
+        _style = AppStorage(wrappedValue: IndicatorStyle.defaultValue, styleKey)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(verbatim: module.title).font(.headline)
             IndicatorStylePicker(style: $style)
-            IndicatorColorControls(metrics: metrics, onReset: { style = .ring })
+            IndicatorColorControls(metrics: metrics, onReset: { style = IndicatorStyle.defaultValue })
         }
         .padding(20)
         .frame(width: 320)

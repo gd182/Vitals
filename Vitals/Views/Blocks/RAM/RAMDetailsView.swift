@@ -2,23 +2,28 @@
 //  RAMDetailsView.swift
 //  Vitals
 //
-//  Created by Алексей on 8/22/26.
+//  Created by gd182 on 8/22/26.
 //
 
 import SwiftUI
 
 struct RAMDetailsView: View {
     @EnvironmentObject var vm: SystemViewModel
-    @AppStorage("panelCompact") private var compact = true
-    @AppStorage("ramShowSwap") private var showSwap = true
-    @AppStorage("ramShowMemoryPressure") private var showMemoryPressure = true
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
+    @AppStorage(PreferenceKeys.ramShowSwap)
+    private var showSwap = PreferenceDefaults.ramShowSwap
+    @AppStorage(PreferenceKeys.ramShowMemoryPressure)
+    private var showMemoryPressure = PreferenceDefaults.ramShowMemoryPressure
+    @AppStorage(PreferenceKeys.ramShowMemoryBreakdown)
+    private var showBreakdown = PreferenceDefaults.ramShowMemoryBreakdown
     let indicatorsVisible: Bool
 
-    @AppStorage("ramIndicatorStyle")
-    private var indicatorStyle: RAMIndicatorStyle = .ring
+    @AppStorage(PreferenceKeys.ramIndicatorStyle)
+    private var indicatorStyle: IndicatorStyle = IndicatorStyle.defaultValue
 
-    @AppStorage("ramRepeatIndicatorValues")
-    private var repeatIndicatorValues = true
+    @AppStorage(PreferenceKeys.ramRepeatIndicatorValues)
+    private var repeatIndicatorValues = PreferenceDefaults.ramRepeatIndicatorValues
 
     private var showsUsedAndTotal: Bool {
         RAMDetailsLayout.showsUsedAndTotal(
@@ -34,20 +39,26 @@ struct RAMDetailsView: View {
                 HStack {
                     Text("memory_used")
                     Spacer()
-                    Text(Format.formatBytes(vm.memoryUsedBytes))
+                    Text(vm.memoryAvailable ? Format.formatBytes(vm.memoryUsedBytes) : "N/A")
                 }
             }
             HStack {
-                Text("memory_free")
+                MetricHelpLabel(title: "memory_available", topic: .memoryAvailable)
                 Spacer()
-                Text(Format.formatBytes(vm.memoryTotalBytes - vm.memoryUsedBytes))
+                Text(vm.memoryAvailable ? Format.formatBytes(vm.memoryTotalBytes >= vm.memoryUsedBytes ? vm.memoryTotalBytes - vm.memoryUsedBytes : 0) : "N/A")
             }
             if showsUsedAndTotal {
                 HStack {
                     Text("memory_total")
                     Spacer()
-                    Text(Format.formatBytes(vm.memoryTotalBytes))
+                    Text(vm.memoryTotalBytes > 0 ? Format.formatBytes(vm.memoryTotalBytes) : "N/A")
                 }
+            }
+            if showBreakdown {
+                memoryRow("memory_app", vm.memoryAppBytes)
+                memoryRow("memory_wired", vm.memoryWiredBytes, help: .memoryWired)
+                memoryRow("memory_compressed", vm.memoryCompressedBytes)
+                memoryRow("memory_cached", vm.memoryCachedBytes, help: .memoryCached)
             }
             if showSwap {
                 HStack {
@@ -89,4 +100,13 @@ struct RAMDetailsView: View {
         .font(.caption)
         .monospacedDigit()
     }
+    private func memoryRow(_ title: LocalizedStringKey, _ bytes: UInt64, help: MetricHelpTopic? = nil) -> some View {
+        HStack {
+            if let help { MetricHelpLabel(title: title, topic: help) }
+            else { Text(title) }
+            Spacer()
+            Text(vm.memoryAvailable ? Format.formatBytes(bytes) : "N/A")
+        }
+    }
+
 }

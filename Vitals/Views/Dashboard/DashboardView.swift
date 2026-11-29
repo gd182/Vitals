@@ -2,7 +2,7 @@
 //  DashboardView.swift
 //  Vitals
 //
-//  Created by Алексей on 6/29/26.
+//  Created by gd182 on 6/29/26.
 //
 
 import SwiftUI
@@ -17,9 +17,12 @@ struct DashboardView: View {
     @Environment(\.openSettings) var openSettings
     @EnvironmentObject private var updateChecker: UpdateChecker
     
-    @AppStorage("panelWidth") private var panelWidth: Double = 360
-    @AppStorage("panelCompact") private var compact = true
-    @AppStorage("panelSectionTitles") private var sectionTitles = true
+    @AppStorage(PreferenceKeys.panelWidth)
+    private var panelWidth: Double = PreferenceDefaults.panelWidth
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
+    @AppStorage(PreferenceKeys.panelSectionTitles)
+    private var sectionTitles = PreferenceDefaults.panelSectionTitles
     @State private var contentHeight: CGFloat = 480
 
     private var headerHeight: CGFloat { compact ? 36 : 52 }
@@ -39,7 +42,7 @@ struct DashboardView: View {
                 if updateChecker.availableRelease != nil {
                     Button {
                         NotificationCenter.default.post(
-                            name: Notification.Name("VitalsShowReleaseNotes"),
+                            name: .vitalsShowReleaseNotes,
                             object: nil
                         )
                     } label: {
@@ -57,9 +60,11 @@ struct DashboardView: View {
                     .help("panel_reset")
                 }
                 Button {
+                    showingSettingsFor = nil
                     isEditing.toggle()
                 } label: { Image(systemName: isEditing ? "checkmark" : "slider.horizontal.3") }
                 .help(isEditing ? LocalizedStringKey("panel_done") : LocalizedStringKey("panel_customize"))
+                .accessibilityIdentifier("panel-customize")
                 Button {
                     NSApp.activate(ignoringOtherApps: true)
                     openSettings()
@@ -98,9 +103,11 @@ struct DashboardView: View {
                                         Button { config.moveDown(id: id) } label: { Image(systemName: "chevron.down") }
                                             .disabled(config.order.last == id).help("panel_move_down")
                                     }
-                                    if block.hasSettings {
+                                    if isEditing && block.hasSettings {
                                         Button { showingSettingsFor = block.content } label: { Image(systemName: "gearshape") }
-                                            .help("panel_chart_settings")
+                                            .help("panel_block_settings")
+                                            .accessibilityLabel("panel_block_settings")
+                                            .accessibilityIdentifier("block-settings-\(id)")
                                             .popover(isPresented: Binding(
                                                 get: { showingSettingsFor?.id == block.content.id },
                                                 set: { if !$0 { showingSettingsFor = nil } }
@@ -137,6 +144,9 @@ struct DashboardView: View {
     @ViewBuilder
     func blockView(for content: BlockContent) -> some View {
         switch content {
+        case .aneState(let model): ANEStateView(model: model)
+        case .aneDetails(let model): ANEDetailsView(model: model)
+        case .aneHistory(let model): ANEPowerHistoryView(model: model)
         case .cpuIndicators: CPUIndicatorsView()
         case .cpuDetails: CPUDetailsView()
         case .cpuChart(let namespace): ChartView(namespace: namespace, history: \.cpuHistory)
@@ -157,6 +167,14 @@ struct DashboardView: View {
     @ViewBuilder
     func settingsView(for content: BlockContent) -> some View {
         switch content {
+        case .aneState(let model): ANESettingsView(model: model)
+        case .aneHistory(let model): ANESettingsView(model: model, history: true)
+        case .cpuIndicators:
+            IndicatorSettingsView(module: .cpu)
+        case .ramIndicators:
+            IndicatorSettingsView(module: .ram)
+        case .gpuIndicators:
+            IndicatorSettingsView(module: .gpu)
         case .cpuChart(let namespace):
             ChartSettingsView(namespace: namespace)
         case .gpuChartUtl(let namespace):

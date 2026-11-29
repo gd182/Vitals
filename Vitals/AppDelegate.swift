@@ -2,38 +2,64 @@
 //  AppDelegate.swift
 //  Vitals
 //
-//  Created by Алексей on 6/17/26.
+//  Created by gd182 on 6/17/26.
 //
 
 import Cocoa
 import SwiftUI
 import Combine
 
-class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowDelegate {
-    var statusItemCPU: NSStatusItem?
-    var statusItemRAM: NSStatusItem?
-    var statusItemGPU: NSStatusItem?
-    var vm = SystemViewModel()
-    var popoverCPU = NSPopover()
-    var popoverRAM = NSPopover()
-    var popoverGPU = NSPopover()
-    private lazy var cpuResizeAnimator = PopoverResizeAnimator(popover: popoverCPU)
-    private lazy var ramResizeAnimator = PopoverResizeAnimator(popover: popoverRAM)
-    private var subscriptions: [MenuBarModule: AnyCancellable] = [:]
+class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
-    var langManager = LanguageManager()
+    var statusItemCPU: NSStatusItem? {
+        menuBarController.statusItem(for: .cpu)
+    }
+
+    var statusItemRAM: NSStatusItem? {
+        menuBarController.statusItem(for: .ram)
+    }
+
+    var statusItemGPU: NSStatusItem? {
+        menuBarController.statusItem(for: .gpu)
+    }
+
+    var statusItemANE: NSStatusItem? {
+        menuBarController.statusItem(for: .ane)
+    }
+
+    var popoverCPU: NSPopover {
+        menuBarController.popover(for: .cpu)
+    }
+
+    var popoverRAM: NSPopover {
+        menuBarController.popover(for: .ram)
+    }
+
+    var popoverGPU: NSPopover {
+        menuBarController.popover(for: .gpu)
+    }
+
+    var popoverANE: NSPopover {
+        menuBarController.popover(for: .ane)
+    }
+
+    let vm = SystemViewModel()
+    let langManager = LanguageManager()
+
     let updateChecker: UpdateChecker = {
         let preferences = UpdatePreferences()
 
         return UpdateChecker(
-            currentVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
+            currentVersion: Bundle.main.infoDictionary?[
+                "CFBundleShortVersionString"
+            ] as? String,
             recordSuccessfulCheck: preferences.recordSuccessfulCheck,
             fetchReleases: {
                 try await GitHubReleaseService().fetchReleases()
             },
             cachedRelease: preferences.cachedRelease,
             includePrereleases: UserDefaults.standard.bool(
-                forKey: "includePrereleaseUpdates"
+                forKey: PreferenceKeys.includePrereleaseUpdates
             ),
             recordAvailableRelease: { release in
                 preferences.cachedRelease = release
@@ -45,17 +71,27 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         )
     }()
 
+    private lazy var menuBarController = MenuBarController(
+        systemViewModel: vm,
+        languageManager: langManager,
+        updateChecker: updateChecker,
+        notificationCenter: workspaceNotificationCenter
+    )
+
     private lazy var automaticUpdateScheduler = AutomaticUpdateScheduler(
         checker: updateChecker,
         preferences: UpdatePreferences()
     )
+
     private var defaultsObserver: AnyCancellable?
-    private var menuBarPreferences: MenuBarPreferences?
     private var setupObserver: AnyCancellable?
     private var lifecycleObservers = Set<AnyCancellable>()
+
     private let workspaceNotificationCenter: NotificationCenter
+
     private(set) var setupWindow: NSWindow?
     private(set) var releaseNotesWindow: NSWindow?
+
     private var updatePreferencesSnapshot: (
         enabled: Bool,
         prereleases: Bool,
@@ -63,71 +99,51 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
     )?
 
     override convenience init() {
-        self.init(workspaceNotificationCenter: NSWorkspace.shared.notificationCenter)
+        self.init(
+            workspaceNotificationCenter: NSWorkspace.shared.notificationCenter
+        )
     }
 
     init(workspaceNotificationCenter: NotificationCenter) {
         self.workspaceNotificationCenter = workspaceNotificationCenter
+
         super.init()
+
+        _ = menuBarController
     }
-    
+
     func applicationDidFinishLaunching(_ aNotification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        popoverCPU.delegate = self
-        popoverRAM.delegate = self
-        popoverGPU.delegate = self
-        popoverCPU.contentSize = NSSize(width: 360, height: 540)
-        popoverCPU.behavior = .transient
-        popoverRAM.contentSize = NSSize(width: 360, height: 540)
-        popoverRAM.behavior = .transient
-        popoverGPU.contentSize = NSSize(width: 360, height: 540)
-        popoverGPU.behavior = .transient
-        updateMenuBar()
-        defaultsObserver = NotificationCenter.default.publisher(for: UserDefaults.didChangeNotification)
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
-                self?.updateMenuBar()
-                self?.updateAutomaticUpdatePreferences()
-            }
-        setupObserver = NotificationCenter.default.publisher(for: .init("VitalsShowSetup"))
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in self?.showSetup() }
-        workspaceNotificationCenter.publisher(for: NSWorkspace.didActivateApplicationNotification)
-            .receive(on: RunLoop.main)
-            .sink { [weak self] notification in
-                guard let application = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-                      application.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
-                self?.closePopovers()
-            }
-            .store(in: &lifecycleObservers)
-        workspaceNotificationCenter.publisher(for: NSWorkspace.activeSpaceDidChangeNotification)
-            .receive(on: RunLoop.main)
-            .sink { [weak self] _ in self?.closePopovers() }
-            .store(in: &lifecycleObservers)
-        NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)
-            .receive(on: RunLoop.main)
-            .sink { [weak self] notification in
-                guard let self, let window = notification.object as? NSWindow else { return }
-                // Popover windows can also be titled; identify them by ownership.
-                var ancestor: NSWindow? = window
-                while let current = ancestor {
-                    if [self.popoverCPU, self.popoverRAM, self.popoverGPU].contains(where: {
-                        $0.isShown && $0.contentViewController?.view.window === current
-                    }) { return }
-                    ancestor = current.parent
-                }
-                if window.styleMask.contains(.titled), !(window is NSPanel) {
-                    self.closePopovers()
-                }
-            }
-            .store(in: &lifecycleObservers)
-            NotificationCenter.default.publisher(for: .init("VitalsShowReleaseNotes"))
-                .receive(on: RunLoop.main)
-                .sink { [weak self] _ in
-                    self?.showReleaseNotes()
-                }
-                .store(in: &lifecycleObservers)
-        if !UserDefaults.standard.bool(forKey: "hasCompletedSetup") {
+
+        menuBarController.start()
+
+        defaultsObserver = NotificationCenter.default.publisher(
+            for: UserDefaults.didChangeNotification
+        )
+        .receive(on: RunLoop.main)
+        .sink { [weak self] _ in
+            self?.menuBarController.updatePreferences()
+            self?.updateAutomaticUpdatePreferences()
+        }
+
+        setupObserver = NotificationCenter.default.publisher(
+            for: .vitalsShowSetup
+        )
+        .receive(on: RunLoop.main)
+        .sink { [weak self] _ in
+            self?.showSetup()
+        }
+
+        NotificationCenter.default.publisher(
+            for: .vitalsShowReleaseNotes
+        )
+        .receive(on: RunLoop.main)
+        .sink { [weak self] _ in
+            self?.showReleaseNotes()
+        }
+        .store(in: &lifecycleObservers)
+
+        if !UserDefaults.standard.bool(forKey: PreferenceKeys.hasCompletedSetup) {
             showSetup()
         }
 
@@ -145,6 +161,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
                 if case .checking = state {
                     return true
                 }
+
                 return false
             }
             .removeDuplicates()
@@ -159,235 +176,120 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         updateAutomaticUpdatePreferences()
     }
 
+    func applicationWillTerminate(_ notification: Notification) {
+        menuBarController.shutdown()
+        automaticUpdateScheduler.stop()
+    }
+
+    @objc func toggleCPUPopover() {
+        menuBarController.togglePopover(for: .cpu)
+    }
+
+    @objc func toggleRAMPopover() {
+        menuBarController.togglePopover(for: .ram)
+    }
+
+    @objc func toggleGPUPopover() {
+        menuBarController.togglePopover(for: .gpu)
+    }
+
+    @objc func toggleANEPopover() {
+        menuBarController.togglePopover(for: .ane)
+    }
+
+    private func closePopovers() {
+        menuBarController.closePopovers()
+    }
+
     func showSetup() {
         closePopovers()
+
         if let setupWindow {
             NSApp.activate(ignoringOtherApps: true)
             setupWindow.makeKeyAndOrderFront(nil)
             return
         }
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 540),
-                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
+
+        let window = NSWindow(
+            contentRect: NSRect(
+                x: 0,
+                y: 0,
+                width: 600,
+                height: 540
+            ),
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+
         window.title = "Vitals"
         window.isReleasedWhenClosed = false
         window.delegate = self
+
         let content = SetupView { [weak self] in
-            UserDefaults.standard.set(true, forKey: "hasCompletedSetup")
+            UserDefaults.standard.set(
+                true,
+                forKey: PreferenceKeys.hasCompletedSetup
+            )
+
             self?.setupWindow?.close()
         }
         .environmentObject(langManager)
-        window.contentViewController = NSHostingController(rootView:
-            LocalizedRoot(langManager: langManager) {
+
+        window.contentViewController = NSHostingController(
+            rootView: LocalizedRoot(langManager: langManager) {
                 content
             }
         )
+
         setupWindow = window
+
         window.center()
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
 
     func windowWillClose(_ notification: Notification) {
-        guard let window = notification.object as? NSWindow else { return }
-        if window === setupWindow { setupWindow = nil }
-        if window === releaseNotesWindow { releaseNotesWindow = nil }
-    }
-
-    private func updateMenuBar() {
-        let preferences = MenuBarPreferences()
-        guard preferences != menuBarPreferences else { return }
-        menuBarPreferences = preferences
-        updateStatusItem(&statusItemCPU, enabled: preferences.cpu, module: MenuBarModule.cpu,
-                         action: #selector(toggleCPUPopover), popover: popoverCPU)
-        updateStatusItem(&statusItemRAM, enabled: preferences.ram, module: MenuBarModule.ram,
-                         action: #selector(toggleRAMPopover), popover: popoverRAM)
-        updateStatusItem(&statusItemGPU, enabled: preferences.gpu, module: MenuBarModule.gpu,
-                         action: #selector(toggleGPUPopover), popover: popoverGPU)
-    }
-
-    private func updateStatusItem(_ item: inout NSStatusItem?, enabled: Bool, module: MenuBarModule,
-                                  action: Selector, popover: NSPopover) {
-        if !enabled {
-            popover.close()
-            subscriptions[module]?.cancel()
-            subscriptions[module] = nil
-            if let existing = item { NSStatusBar.system.removeStatusItem(existing) }
-            item = nil
-            return
-        }
-        guard item == nil else { return }
-        let statusItem = NSStatusBar.system.statusItem(withLength: 36)
-        let metric: MenuBarMetric
-        switch module {
-            case .cpu:
-                metric = vm.menuBarMetrics.cpu
-            case .ram:
-                metric = vm.menuBarMetrics.ram
-            case .gpu:
-                metric = vm.menuBarMetrics.gpu
-        }
-
-        guard let button = statusItem.button else {
-            NSStatusBar.system.removeStatusItem(statusItem)
+        guard let window = notification.object as? NSWindow else {
             return
         }
 
-        button.action = action
-        button.target = self
-        button.toolTip = module.title
-        button.imagePosition = .imageOnly
-
-        subscriptions[module] = metric.$value
-            .sink { [weak button] percent in
-                guard let button else {
-                    return
-                }
-
-                button.image = MenuBarImageRenderer.render(
-                    module: module,
-                    percent: percent
-                )
-                button.setAccessibilityLabel(
-                    "\(module.title) \(percent.map { "\($0)%" } ?? NSLocalizedString("N/A", comment: ""))"
-                )
-            }
-        item = statusItem
-    }
-    
-    @objc func toggleCPUPopover()
-    {
-        if popoverCPU.isShown {
-            popoverCPU.performClose(nil)
-        } else {
-            closePopovers(except: popoverCPU)
-            let controller = NSHostingController(rootView:
-                LocalizedRoot(langManager: self.langManager) {
-                    CPUView(onSizeChange: { [weak animator = self.cpuResizeAnimator] size in
-                        animator?.resize(to: size)
-                    })
-                        .environmentObject(self.vm)
-                        .environmentObject(self.langManager)
-                        .environmentObject(self.updateChecker)
-                }
-            )
-            // The resize animator is the only owner of CPU/RAM popover size updates.
-            controller.sizingOptions = []
-            popoverCPU.contentViewController = controller
-            if let button = statusItemCPU?.button {
-                vm.setPopoverVisible(true, module: "CPU")
-                popoverCPU.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-                if let popoverWindow = popoverCPU.contentViewController?.view.window {
-                    popoverWindow.level = .statusBar
-                    popoverWindow.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-                }
-            }
+        if window === setupWindow {
+            setupWindow = nil
         }
-    }
-    
-    @objc func toggleRAMPopover()
-    {
-        if popoverRAM.isShown {
-            popoverRAM.performClose(nil)
-        } else {
-            closePopovers(except: popoverRAM)
-            let controller = NSHostingController(rootView:
-                LocalizedRoot(langManager: self.langManager) {
-                    RAMView(onSizeChange: { [weak animator = self.ramResizeAnimator] size in
-                        animator?.resize(to: size)
-                    })
-                        .environmentObject(self.vm)
-                        .environmentObject(self.langManager)
-                        .environmentObject(self.updateChecker)
-                }
-            )
-            controller.sizingOptions = []
-            popoverRAM.contentViewController = controller
-            if let button = statusItemRAM?.button {
-                vm.setPopoverVisible(true, module: "RAM")
-                popoverRAM.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-                if let popoverWindow = popoverRAM.contentViewController?.view.window {
-                    popoverWindow.level = .statusBar
-                    popoverWindow.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-                }
-            }
-        }
-    }
-    
-    @objc func toggleGPUPopover()
-    {
-        if popoverGPU.isShown {
-            popoverGPU.performClose(nil)
-        } else {
-            closePopovers(except: popoverGPU)
-            let controller = NSHostingController(rootView:
-                LocalizedRoot(langManager: self.langManager) {
-                    GPUView(onSizeChange: { [weak popover = self.popoverGPU] size in
-                        popover?.contentSize = size
-                    })
-                        .environmentObject(self.vm)
-                        .environmentObject(self.langManager)
-                        .environmentObject(self.updateChecker)
-                }
-            )
-            controller.sizingOptions = [.preferredContentSize]
-            popoverGPU.contentViewController = controller
-            if let button = statusItemGPU?.button {
-                vm.setPopoverVisible(true, module: "GPU")
-                popoverGPU.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-                if let popoverWindow = popoverGPU.contentViewController?.view.window {
-                    popoverWindow.level = .statusBar
-                    popoverWindow.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-                }
-            }
-        }
-    }
 
-    private func closePopovers(except retainedPopover: NSPopover? = nil) {
-        for popover in [popoverCPU, popoverRAM, popoverGPU] where popover !== retainedPopover {
-            if popover.isShown { popover.close() }
-        }
-    }
-
-    func popoverWillClose(_ notification: Notification) {
-        if notification.object as? NSPopover === popoverCPU { cpuResizeAnimator.cancel() }
-        if notification.object as? NSPopover === popoverRAM { ramResizeAnimator.cancel() }
-    }
-
-    func popoverDidClose(_ notification: Notification) {
-        guard let popover = notification.object as? NSPopover else { return }
-        let module = popover === popoverCPU ? "CPU" : popover === popoverRAM ? "RAM" : "GPU"
-        vm.setPopoverVisible(false, module: module)
-        // Tear down after AppKit finishes handling the close notification.
-        DispatchQueue.main.async { [weak popover] in
-            guard let popover, !popover.isShown else { return }
-            popover.contentViewController = nil
+        if window === releaseNotesWindow {
+            releaseNotesWindow = nil
         }
     }
 
     private func refreshAutomaticUpdates() {
         automaticUpdateScheduler.refresh(
             includePrereleases: UserDefaults.standard.bool(
-                forKey: "includePrereleaseUpdates"
+                forKey: PreferenceKeys.includePrereleaseUpdates
             )
         )
     }
 
-    func applicationWillTerminate(_ notification: Notification) {
-        cpuResizeAnimator.cancel()
-        ramResizeAnimator.cancel()
-        automaticUpdateScheduler.stop()
-    }
-
     private func updateAutomaticUpdatePreferences() {
         let defaults = UserDefaults.standard
-        let enabled = defaults.bool(forKey: "automaticUpdateChecks")
-        let prereleases = defaults.bool(forKey: "includePrereleaseUpdates")
-        let interval = UpdatePreferences(defaults: defaults).checkInterval
+
+        let enabled = defaults.bool(
+            forKey: PreferenceKeys.automaticUpdateChecks
+        )
+
+        let prereleases = defaults.bool(
+            forKey: PreferenceKeys.includePrereleaseUpdates
+        )
+
+        let interval = UpdatePreferences(
+            defaults: defaults
+        ).checkInterval
 
         if let snapshot = updatePreferencesSnapshot,
-        snapshot.enabled == enabled,
-        snapshot.prereleases == prereleases,
-        snapshot.interval == interval {
+           snapshot.enabled == enabled,
+           snapshot.prereleases == prereleases,
+           snapshot.interval == interval {
             return
         }
 
@@ -396,6 +298,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
             prereleases: prereleases,
             interval: interval
         )
+
         refreshAutomaticUpdates()
     }
 
@@ -413,13 +316,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate, NSWindowD
         closePopovers()
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 520, height: 420),
+            contentRect: NSRect(
+                x: 0,
+                y: 0,
+                width: 520,
+                height: 420
+            ),
             styleMask: [.titled, .closable, .resizable],
             backing: .buffered,
             defer: false
         )
 
-        window.contentMinSize = NSSize(width: 440, height: 300)
+        window.contentMinSize = NSSize(
+            width: 440,
+            height: 300
+        )
+
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.title = "Vitals"

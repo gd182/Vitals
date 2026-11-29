@@ -6,7 +6,11 @@ import Dispatch
 
 struct ObjCCPUUsage { var total: Float; var user: Float; var system: Float; var idle: Float }
 struct ObjCCPUStatsResult { var average: ObjCCPUUsage }
-struct ObjCMemoryUsage { var totalBytes: UInt64; var usedBytes: UInt64; var usedPercent: Float }
+struct ObjCMemoryUsage {
+    var totalBytes: UInt64; var usedBytes: UInt64; var usedPercent: Float
+    var appBytes: UInt64 = 250; var wiredBytes: UInt64 = 100; var compressedBytes: UInt64 = 50
+    var cachedBytes: UInt64 = 200; var available: UInt8 = 1
+}
 struct ObjCSwapUsage {var totalBytes: UInt64; var usedBytes: UInt64; var available: ObjCBool}
 enum ObjCGPUReadState: Int {
     case unavailable = 0, available, readFailed, invalidData
@@ -85,7 +89,15 @@ final class SystemMonitor {
         usleep(delay)
     }
     func cpuStats() -> ObjCCPUStatsResult { .init(average: .init(total: 20, user: 15, system: 5, idle: 80)) }
-    func memoryUsage() -> ObjCMemoryUsage { .init(totalBytes: 1000, usedBytes: 400, usedPercent: 40) }
+    private static var memoryResponse = ObjCMemoryUsage(totalBytes: 1000, usedBytes: 400, usedPercent: 40)
+    static func setMemoryResponse(_ value: ObjCMemoryUsage) {
+        lock.lock(); defer { lock.unlock() }
+        memoryResponse = value
+    }
+    func memoryUsage() -> ObjCMemoryUsage {
+        Self.lock.lock(); defer { Self.lock.unlock() }
+        return Self.memoryResponse
+    }
     private static var gpuResponse = ObjCGPUUsage()
     static func setGPUResponse(_ value: ObjCGPUUsage) {
         lock.lock(); defer { lock.unlock() }
@@ -210,7 +222,7 @@ struct MonitoringTests {
         assert(SystemMonitor.count(\.cpuReads) == 0 && SystemMonitor.count(\.ramReads) == 0)
         assert(SensorReader.shared.readCount == 0 && changes == 0)
         let resetsBeforeOpening = SystemMonitor.count(\.resets)
-        vm!.setPopoverVisible(true, module: "CPU")
+        vm!.setPopoverVisible(true, module: .cpu)
         let changesBeforeEnabling: Int = changes
         vm!.isMonitoringProcessesCPU = true
         vm!.isMonitoringProcessesRAM = true
@@ -235,7 +247,7 @@ struct MonitoringTests {
         waitUntil { vm!.ramProcessState == ProcessListState.ready }
         waitUntil { vm!.cpuProcessState == ProcessListState.ready }
 
-        vm!.setPopoverVisible(false, module: "CPU")
+        vm!.setPopoverVisible(false, module: .cpu)
         vm!.isMonitoringProcessesRAM = false
 
         assert(vm!.cpuProcessState == ProcessListState.inactive)
@@ -245,7 +257,7 @@ struct MonitoringTests {
         let before = SystemMonitor.count(\.updates)
         pump(0.8)
         assert(SystemMonitor.count(\.updates) == before)
-        vm!.setPopoverVisible(true, module: "CPU")
+        vm!.setPopoverVisible(true, module: .cpu)
         vm!.isMonitoringProcessesCPU = true
         pump(0.7)
         assert(SystemMonitor.count(\.resets) >= resetsBeforeOpening + 2)
@@ -254,7 +266,7 @@ struct MonitoringTests {
         SystemMonitor.lock.lock(); SystemMonitor.delay = 1_200_000; SystemMonitor.lock.unlock()
         pump(0.6)
         let slowStart = SystemMonitor.count(\.updates)
-        vm!.setPopoverVisible(false, module: "CPU")
+        vm!.setPopoverVisible(false, module: .cpu)
         pump(1.4)
         assert(SystemMonitor.count(\.updates) <= slowStart + 1)
         assert(vm!.topProcessesByCPU.isEmpty)
@@ -277,6 +289,7 @@ struct MonitoringTests {
         testRAMDetailsRejectStaleResults()
         testRAMDetailsDisableInFlight()
         testGPUAvailability()
+        testMemoryAvailability()
 
         // History stays bounded and preserves real sample dates with mixed polling intervals.
         var history = HistoryData()
@@ -321,7 +334,7 @@ struct MonitoringTests {
             var samples = 0
             let subscription = vm.objectWillChange.sink { samples += 1 }
             defer { subscription.cancel() }
-            vm.setPopoverVisible(true, module: "RAM")
+            vm.setPopoverVisible(true, module: .ram)
             waitUntil { samples > 0 }
 
             let expectsSwap = mask & 1 != 0 && mask & 4 != 0
@@ -331,7 +344,7 @@ struct MonitoringTests {
             assert(vm.swapUsedBytes == (expectsSwap ? 1024 : nil))
             assert(vm.memoryPressure == (expectsPressure ? .normal : .unknown))
             assert(SystemMonitor.count(\.ramReads) == ramBefore)
-            vm.setPopoverVisible(false, module: "RAM")
+            vm.setPopoverVisible(false, module: .ram)
         }
         print("RAM detail sampling visibility combinations checks passed")
     }
@@ -348,7 +361,7 @@ struct MonitoringTests {
         let pressureBefore = SystemMonitor.count(\.pressureReads)
         let vm = SystemViewModel(defaults: defaults)
         waitUntil { vm.memoryTotalBytes == 1000 }
-        vm.setPopoverVisible(true, module: "CPU")
+        vm.setPopoverVisible(true, module: .cpu)
         var samples = 0
         let subscription = vm.objectWillChange.sink { samples += 1 }
         defer { subscription.cancel() }
@@ -356,7 +369,7 @@ struct MonitoringTests {
         assert(SystemMonitor.count(\.swapReads) == swapBefore)
         assert(SystemMonitor.count(\.pressureReads) == pressureBefore)
         assert(vm.swapUsedBytes == nil && vm.memoryPressure == .unknown)
-        vm.setPopoverVisible(false, module: "CPU")
+        vm.setPopoverVisible(false, module: .cpu)
         print("Hidden RAM details stay unsampled during CPU monitoring checks passed")
     }
 
@@ -388,7 +401,7 @@ struct MonitoringTests {
         var samples = 0
         let subscription = vm.objectWillChange.sink { samples += 1 }
         defer { subscription.cancel() }
-        vm.setPopoverVisible(true, module: "RAM")
+        vm.setPopoverVisible(true, module: .ram)
         waitUntil { samples > 0 }
         let swapBefore = SystemMonitor.count(\.swapReads)
         let pressureBefore = SystemMonitor.count(\.pressureReads)
@@ -420,7 +433,7 @@ struct MonitoringTests {
         pump(0.1)
         assert(SystemMonitor.count(\.swapReads) == swapBefore + 2)
         assert(SystemMonitor.count(\.pressureReads) == pressureBefore + 2)
-        vm.setPopoverVisible(false, module: "RAM")
+        vm.setPopoverVisible(false, module: .ram)
         assert(vm.swapUsedBytes == nil && vm.memoryPressure == .unknown)
         print("RAM detail toggles refresh immediately at 60-second intervals checks passed")
     }
@@ -454,7 +467,7 @@ struct MonitoringTests {
             let gates = SystemMonitor.blockPressureReads(2)
             defer { gates.forEach { $0.signal() } }
 
-            vm.setPopoverVisible(true, module: "RAM")
+            vm.setPopoverVisible(true, module: .ram)
             waitUntil { SystemMonitor.count(\.pressureReads) == pressureBefore + 1 }
             SystemMonitor.setSwapResponse(totalBytes: 8192, usedBytes: 2000, available: true)
             SystemMonitor.setMemoryPressure(.critical)
@@ -465,8 +478,8 @@ struct MonitoringTests {
                 applyRAMDetailSettings([key: false], defaults: defaults)
                 applyRAMDetailSettings([key: true], defaults: defaults)
             case "reopen":
-                vm.setPopoverVisible(false, module: "RAM")
-                vm.setPopoverVisible(true, module: "RAM")
+                vm.setPopoverVisible(false, module: .ram)
+                vm.setPopoverVisible(true, module: .ram)
             default:
                 NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.willSleepNotification, object: nil)
                 NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didWakeNotification, object: nil)
@@ -480,7 +493,7 @@ struct MonitoringTests {
             waitUntil { vm.swapUsedBytes == 2000 && vm.memoryPressure == .critical }
             assert(SystemMonitor.count(\.updates) == updatesBefore + 2)
             assert(SystemMonitor.count(\.pressureReads) == pressureBefore + 2)
-            vm.setPopoverVisible(false, module: "RAM")
+            vm.setPopoverVisible(false, module: .ram)
         }
         print("RAM detail stale-result rejection and coalescing checks passed")
     }
@@ -496,7 +509,7 @@ struct MonitoringTests {
         var samples = 0
         let subscription = vm.objectWillChange.sink { samples += 1 }
         defer { subscription.cancel() }
-        vm.setPopoverVisible(true, module: "RAM")
+        vm.setPopoverVisible(true, module: .ram)
         waitUntil { SystemMonitor.count(\.pressureReads) == pressureBefore + 1 }
         applyRAMDetailSettings(["ramShowSwap": false, "ramShowMemoryPressure": false], defaults: defaults)
         let beforeCompletion = samples
@@ -504,11 +517,11 @@ struct MonitoringTests {
         waitUntil { samples > beforeCompletion }
         assert(vm.swapUsedBytes == nil && vm.memoryPressure == .unknown)
         let beforeNextSample = samples
-        vm.setPopoverVisible(true, module: "RAM")
+        vm.setPopoverVisible(true, module: .ram)
         waitUntil { samples > beforeNextSample }
         assert(SystemMonitor.count(\.swapReads) == swapBefore + 1)
         assert(SystemMonitor.count(\.pressureReads) == pressureBefore + 1)
-        vm.setPopoverVisible(false, module: "RAM")
+        vm.setPopoverVisible(false, module: .ram)
         print("RAM detail disabling rejects an in-flight result and stops new reads checks passed")
     }
 
@@ -577,6 +590,27 @@ struct MonitoringTests {
         vm = nil
         SystemMonitor.setGPUResponse(ObjCGPUUsage())
         print("GPU independent availability, failure, recovery, true zero and history gap checks passed")
+    }
+
+    static func testMemoryAvailability() {
+        let defaults = UserDefaults(suiteName: "VitalsTests.Memory.\(UUID())")!
+        defaults.setVolatileDomain(["updateInterval": 0.5, "backgroundUpdateInterval": 0.5], forName: UserDefaults.argumentDomain)
+        var vm: SystemViewModel? = SystemViewModel(defaults: defaults)
+        waitUntil { vm!.memoryAvailable }
+        assert(vm!.memoryUsedBytes == vm!.memoryAppBytes + vm!.memoryWiredBytes + vm!.memoryCompressedBytes)
+        let timestamp = vm!.memoryHistory.segments(warning: 50, critical: 80).last!.points.last!.timestamp
+        var missing = ObjCMemoryUsage(totalBytes: 1000, usedBytes: 0, usedPercent: 0)
+        missing.available = 0
+        SystemMonitor.setMemoryResponse(missing)
+        waitUntil { !vm!.memoryAvailable }
+        assert(vm!.menuBarMetrics.ram.value == nil)
+        assert(vm!.memoryHistory.segments(warning: 50, critical: 80).last!.points.last!.timestamp == timestamp)
+        SystemMonitor.setMemoryResponse(.init(totalBytes: 1000, usedBytes: 400, usedPercent: 40))
+        waitUntil { vm!.memoryAvailable }
+        assert(HistoryData.continuousRuns(in: vm!.memoryHistory.segments(warning: 50, critical: 80)).count == 2)
+        assert(vm!.menuBarMetrics.ram.value == 40)
+        vm = nil
+        print("RAM breakdown, unavailable samples, history gaps and recovery passed")
     }
 
     static func testMenuBarMetrics() {
@@ -696,7 +730,7 @@ struct MonitoringTests {
             available: true
         )
 
-        vm.setPopoverVisible(true, module: "RAM")
+        vm.setPopoverVisible(true, module: .ram)
         vm.isMonitoringProcessesRAM = true
 
         assert(vm.ramProcessState == .loading)
@@ -714,7 +748,7 @@ struct MonitoringTests {
         assert(vm.swapTotalBytes == 4096)
         assert(vm.swapUsedBytes == 1024)
 
-        vm.setPopoverVisible(false, module: "RAM")
+        vm.setPopoverVisible(false, module: .ram)
 
         SystemMonitor.setSwapResponse(
             totalBytes: 8192,
@@ -723,7 +757,7 @@ struct MonitoringTests {
         )
 
         let unavailableSwapReads = SystemMonitor.count(\.swapReads)
-        vm.setPopoverVisible(true, module: "RAM")
+        vm.setPopoverVisible(true, module: .ram)
 
         waitUntil {
             SystemMonitor.count(\.swapReads) > unavailableSwapReads &&
@@ -731,7 +765,7 @@ struct MonitoringTests {
             vm.swapUsedBytes == nil
         }
 
-        vm.setPopoverVisible(false, module: "RAM")
+        vm.setPopoverVisible(false, module: .ram)
 
         SystemMonitor.setSwapResponse(
             totalBytes: 0,
@@ -739,7 +773,7 @@ struct MonitoringTests {
             available: true
         )
 
-        vm.setPopoverVisible(true, module: "RAM")
+        vm.setPopoverVisible(true, module: .ram)
 
         waitUntil {
             vm.swapTotalBytes == 0 &&
@@ -749,7 +783,7 @@ struct MonitoringTests {
         assert(vm.swapTotalBytes != nil)
         assert(vm.swapUsedBytes != nil)
 
-        vm.setPopoverVisible(false, module: "RAM")
+        vm.setPopoverVisible(false, module: .ram)
 
         assert(vm.ramProcessState == .inactive)
         assert(vm.topProcessesByRAM.isEmpty)
@@ -789,7 +823,7 @@ struct MonitoringTests {
 
         let cpuReadsBefore = SystemMonitor.count(\.cpuReads)
 
-        vm.setPopoverVisible(true, module: "CPU")
+        vm.setPopoverVisible(true, module: .cpu)
         vm.isMonitoringProcessesCPU = true
 
         assert(vm.cpuProcessState == .loading)
@@ -824,7 +858,7 @@ struct MonitoringTests {
 
         assert(vm.cpuProcessState == .ready)
 
-        vm.setPopoverVisible(false, module: "CPU")
+        vm.setPopoverVisible(false, module: .cpu)
 
         assert(vm.cpuProcessState == .inactive)
         assert(vm.topProcessesByCPU.isEmpty)
@@ -856,8 +890,8 @@ struct MonitoringTests {
         assert(vm.cpuProcessState == .inactive)
         assert(vm.ramProcessState == .inactive)
 
-        vm.setPopoverVisible(true, module: "CPU")
-        vm.setPopoverVisible(true, module: "RAM")
+        vm.setPopoverVisible(true, module: .cpu)
+        vm.setPopoverVisible(true, module: .ram)
 
         vm.isMonitoringProcessesCPU = true
         vm.isMonitoringProcessesRAM = true
@@ -874,7 +908,7 @@ struct MonitoringTests {
 
         assert(vm.cpuProcessState == .loading)
 
-        vm.setPopoverVisible(false, module: "CPU")
+        vm.setPopoverVisible(false, module: .cpu)
 
         let cpuReadsBefore = SystemMonitor.count(\.cpuReads)
 
@@ -888,7 +922,7 @@ struct MonitoringTests {
         assert(vm.cpuProcessState == .inactive)
         assert(vm.topProcessesByCPU.isEmpty)
 
-        vm.setPopoverVisible(true, module: "CPU")
+        vm.setPopoverVisible(true, module: .cpu)
         vm.isMonitoringProcessesCPU = true
 
         assert(vm.cpuProcessState == .loading)
@@ -908,8 +942,8 @@ struct MonitoringTests {
             }
         )
 
-        vm.setPopoverVisible(false, module: "CPU")
-        vm.setPopoverVisible(false, module: "RAM")
+        vm.setPopoverVisible(false, module: .cpu)
+        vm.setPopoverVisible(false, module: .ram)
 
         assert(vm.cpuProcessState == .inactive)
         assert(vm.ramProcessState == .inactive)
@@ -944,7 +978,7 @@ struct MonitoringTests {
         assert(vm.cpuProcessState == .inactive)
 
         // Start CPU monitoring.
-        vm.setPopoverVisible(true, module: "CPU")
+        vm.setPopoverVisible(true, module: .cpu)
         vm.isMonitoringProcessesCPU = true
 
         assert(vm.cpuProcessState == .loading)
@@ -995,7 +1029,7 @@ struct MonitoringTests {
             }
         )
 
-        vm.setPopoverVisible(false, module: "CPU")
+        vm.setPopoverVisible(false, module: .cpu)
 
         assert(vm.cpuProcessState == .inactive)
         assert(vm.topProcessesByCPU.isEmpty)
@@ -1037,7 +1071,7 @@ struct MonitoringTests {
         assert(vm.ramProcessState == .inactive)
 
         // Open RAM without enabling process monitoring.
-        vm.setPopoverVisible(true, module: "RAM")
+        vm.setPopoverVisible(true, module: .ram)
 
         assert(vm.isMonitoringProcessesRAM == false)
 
@@ -1051,7 +1085,7 @@ struct MonitoringTests {
         assert(vm.ramProcessState == .inactive)
         assert(vm.topProcessesByRAM.isEmpty)
 
-        vm.setPopoverVisible(false, module: "RAM")
+        vm.setPopoverVisible(false, module: .ram)
 
         assert(vm.ramProcessState == .inactive)
         assert(vm.topProcessesByRAM.isEmpty)
@@ -1105,13 +1139,13 @@ struct MonitoringTests {
             SystemMonitor.setMemoryPressure(state)
             let beforeOpening = changes
 
-            vm.setPopoverVisible(true, module: "RAM")
+            vm.setPopoverVisible(true, module: .ram)
 
             waitUntil {
                 changes > beforeOpening && vm.memoryPressure == state
             }
 
-            vm.setPopoverVisible(false, module: "RAM")
+            vm.setPopoverVisible(false, module: .ram)
         }
 
         print("Memory pressure transitions checks passed")

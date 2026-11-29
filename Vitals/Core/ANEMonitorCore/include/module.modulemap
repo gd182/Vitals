@@ -1,0 +1,4 @@
+module ANEMonitorCoreC {
+    header "ANEMonitorCore/MonitorC.h"
+    export *
+}

@@ -1,11 +1,14 @@
 nonisolated enum MetricHelpTopic: CaseIterable, Identifiable {
-    case memorySwap, memoryPressure
+    case memorySwap, memoryPressure, memoryAvailable, memoryWired, memoryCached
     case gpuUtilization, gpuRenderer, gpuTiler, gpuNeuralEngine, gpuMemory
 
     var id: Self { self }
 
     var titleKey: String {
         switch self {
+        case .memoryAvailable: "memory_available"
+        case .memoryWired: "memory_wired"
+        case .memoryCached: "memory_cached"
         case .memorySwap: "memory_swap_used"
         case .memoryPressure: "memory_pressure"
         case .gpuUtilization: "block_chart_gpu_util"
@@ -18,6 +21,9 @@ nonisolated enum MetricHelpTopic: CaseIterable, Identifiable {
 
     var explanationKey: String {
         switch self {
+        case .memoryAvailable: "memory_available_help"
+        case .memoryWired: "memory_wired_help"
+        case .memoryCached: "memory_cached_help"
         case .memorySwap: "memory_swap_help"
         case .memoryPressure: "memory_pressure_help"
         case .gpuUtilization: "gpu_utilization_help"

@@ -2,14 +2,15 @@
 //  LocalizedRoot.swift
 //  Vitals
 //
-//  Created by Алексей on 8/25/26.
+//  Created by gd182 on 8/25/26.
 //
 
 import SwiftUI
 
 struct LocalizedRoot<Content: View>: View {
     @ObservedObject var langManager : LanguageManager
-    @AppStorage("appearance") private var appearance = "system"
+    @AppStorage(PreferenceKeys.appearance)
+    private var appearance = PreferenceDefaults.appearance
     @ViewBuilder var content: () -> Content
     
     var body: some View {

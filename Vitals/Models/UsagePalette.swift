@@ -1,9 +1,18 @@
+//
+//  UsagePalette.swift
+//  Vitals
+//
+//  Created by gd182 on 10/2/26.
+//
 import SwiftUI
 
 struct UsagePalette: DynamicProperty {
-    @AppStorage("usageColorNormal") private var normal: Int?
-    @AppStorage("usageColorWarning") private var warning: Int?
-    @AppStorage("usageColorCritical") private var critical: Int?
+    @AppStorage(PreferenceKeys.usageColorNormal)
+    private var normal: Int?
+    @AppStorage(PreferenceKeys.usageColorWarning)
+    private var warning: Int?
+    @AppStorage(PreferenceKeys.usageColorCritical)
+    private var critical: Int?
 
     func color(for category: TypeSegment) -> Color {
         let stored: Int?

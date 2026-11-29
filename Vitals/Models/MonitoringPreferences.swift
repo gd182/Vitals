@@ -1,3 +1,10 @@
+//
+//  MonitoringPreferences.swift
+//  Vitals
+//
+//  Created by gd182 on 10/2/26.
+//
+
 import Foundation
 
 nonisolated struct MonitoringPreferences: Equatable {
@@ -15,24 +22,49 @@ nonisolated struct MonitoringPreferences: Equatable {
     init(defaults: UserDefaults = .standard) {
         func interval(_ key: String, fallback: Double) -> Double {
             guard let number = defaults.object(forKey: key) as? NSNumber,
-                  number.doubleValue.isFinite, number.doubleValue > 0 else { return fallback }
+                  number.doubleValue.isFinite,
+                  number.doubleValue > 0 else {
+                return fallback
+            }
             return min(60, max(0.5, number.doubleValue))
         }
-        ramShowSwap = defaults.object(forKey: "ramShowSwap") as? Bool ?? true
-        ramShowMemoryPressure = defaults.object(forKey: "ramShowMemoryPressure") as? Bool ?? true
-        ramDetailsVisible = defaults.object(forKey: "RAM.ram_details.visible") as? Bool ?? true
-        foregroundInterval = interval("updateInterval", fallback: 1)
+        ramShowSwap = defaults.object(forKey: PreferenceKeys.ramShowSwap) as? Bool
+            ?? PreferenceDefaults.ramShowSwap
+        ramShowMemoryPressure = defaults.object(forKey: PreferenceKeys.ramShowMemoryPressure) as? Bool
+            ?? PreferenceDefaults.ramShowMemoryPressure
+        ramDetailsVisible = defaults.object(
+            forKey: PreferenceKeys.blockVisibility(namespace: "RAM", blockID: "ram_details")
+        ) as? Bool ?? PreferenceDefaults.blockVisible
+
+        foregroundInterval = interval(PreferenceKeys.updateInterval, fallback: PreferenceDefaults.updateInterval)
         // Keep the existing user's cadence until they select a separate background interval.
-        backgroundInterval = interval("backgroundUpdateInterval", fallback:
-            defaults.object(forKey: "updateInterval") == nil ? 3 : foregroundInterval)
-        processInterval = interval("processUpdateInterval", fallback: 2)
-        temperatureInterval = interval("temperatureUpdateInterval", fallback: 3)
+        backgroundInterval = interval(
+            PreferenceKeys.backgroundUpdateInterval,
+            fallback: defaults.object(forKey: PreferenceKeys.updateInterval) == nil
+                ? PreferenceDefaults.backgroundUpdateIntervalFallback
+                : foregroundInterval
+        )
+        processInterval = interval(PreferenceKeys.processUpdateInterval, fallback: PreferenceDefaults.processUpdateInterval)
+        temperatureInterval = interval(PreferenceKeys.temperatureUpdateInterval, fallback: PreferenceDefaults.temperatureUpdateInterval)
+
         func threshold(_ key: String, fallback: Float) -> Float {
             guard let number = defaults.object(forKey: key) as? NSNumber,
-                  number.floatValue.isFinite else { return fallback }
+                  number.floatValue.isFinite else {
+                return fallback
+            }
             return min(100, max(0, number.floatValue))
         }
-        warningThreshold = threshold("warningThreshold", fallback: 50)
-        criticalThreshold = max(warningThreshold, threshold("criticalThreshold", fallback: 80))
+
+        warningThreshold = threshold(
+            PreferenceKeys.warningThreshold,
+            fallback: Float(PreferenceDefaults.warningThreshold)
+        )
+        criticalThreshold = max(
+            warningThreshold,
+            threshold(
+                PreferenceKeys.criticalThreshold,
+                fallback: Float(PreferenceDefaults.criticalThreshold)
+            )
+        )
     }
 }

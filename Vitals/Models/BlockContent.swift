@@ -6,6 +6,9 @@
 //
 
 enum BlockContent {
+    case aneState(ANEPanelModel)
+    case aneDetails(ANEPanelModel)
+    case aneHistory(ANEPanelModel)
     case cpuIndicators
     case cpuDetails
     case cpuChart(namespace: String)
@@ -25,6 +28,9 @@ enum BlockContent {
 extension BlockContent: Identifiable {
     var id: String {
         switch self {
+        case .aneState: return "aneState"
+        case .aneDetails: return "aneDetails"
+        case .aneHistory: return "aneHistory"
         case .cpuIndicators: return "cpuIndicators"
         case .cpuDetails:    return "cpuDetails"
         case .cpuChart(let ns): return "cpuChart_\(ns)"

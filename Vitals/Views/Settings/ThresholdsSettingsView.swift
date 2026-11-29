@@ -2,7 +2,7 @@
 //  ThresholdsSettingsView.swift
 //  Vitals
 //
-//  Created by Алексей on 7/30/26.
+//  Created by gd182 on 7/30/26.
 //
 
 import SwiftUI
@@ -10,8 +10,10 @@ import SwiftUI
 struct ThresholdsSettingsView: View {
     private var palette = UsagePalette()
     
-    @AppStorage("warningThreshold") var warningThreshold: Double = 50
-    @AppStorage("criticalThreshold") var criticalThreshold: Double = 80
+    @AppStorage(PreferenceKeys.warningThreshold)
+    var warningThreshold: Double = PreferenceDefaults.warningThreshold
+    @AppStorage(PreferenceKeys.criticalThreshold)
+    var criticalThreshold: Double = PreferenceDefaults.criticalThreshold
 
     init() {}
     

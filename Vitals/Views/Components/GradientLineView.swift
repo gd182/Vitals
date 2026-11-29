@@ -2,7 +2,7 @@
 //  GradientLineView.swift
 //  Vitals
 //
-//  Created by Алексей on 7/29/26.
+//  Created by gd182 on 7/29/26.
 //
 
 import SwiftUI
@@ -13,19 +13,34 @@ struct GradientLineView: View {
     @AppStorage var lineWidth: Double
     @AppStorage var height: Double
     @AppStorage var transitionWidth: Double
-    @AppStorage("warningThreshold") private var warningThreshold: Double = 50
-    @AppStorage("criticalThreshold") private var criticalThreshold: Double = 80
-    @AppStorage("panelCompact") private var compact = true
-    @AppStorage("chartFill") private var chartFill = true
+    private var colors: UsageColorPreferences
+    @AppStorage(PreferenceKeys.warningThreshold)
+    private var warningThreshold: Double = PreferenceDefaults.warningThreshold
+    @AppStorage(PreferenceKeys.criticalThreshold)
+    private var criticalThreshold: Double = PreferenceDefaults.criticalThreshold
+    @AppStorage(PreferenceKeys.panelCompact)
+    private var compact = PreferenceDefaults.panelCompact
+    @AppStorage(PreferenceKeys.chartFill)
+    private var chartFill = PreferenceDefaults.chartFill
     private var palette = UsagePalette()
     
     init(segments: [Segment], namespace: String) {
-            self.segments = segments
-            self.namespace = namespace
-            _lineWidth = AppStorage(wrappedValue: 1.5, "\(namespace).lineWidth")
-            _height = AppStorage(wrappedValue: 60.0, "\(namespace).height")
-            _transitionWidth = AppStorage(wrappedValue: 20.0, "\(namespace).transitionWidth")
-        }
+        self.segments = segments
+        self.namespace = namespace
+        _lineWidth = AppStorage(
+            wrappedValue: PreferenceDefaults.chartLineWidth,
+            PreferenceKeys.chartLineWidth(namespace: namespace)
+        )
+        _height = AppStorage(
+            wrappedValue: PreferenceDefaults.chartHeight,
+            PreferenceKeys.chartHeight(namespace: namespace)
+        )
+        _transitionWidth = AppStorage(
+            wrappedValue: PreferenceDefaults.chartTransitionWidth,
+            PreferenceKeys.chartTransitionWidth(namespace: namespace)
+        )
+        colors = UsageColorPreferences(group: .charts, namespace: namespace)
+    }
 
     private var sortedSegments: [Segment] {
         segments.filter { !$0.points.isEmpty }
@@ -52,7 +67,8 @@ struct GradientLineView: View {
                 let points = makePoints(from: run, size: size, indexRange: indexRange)
                 let start = points.first!.x
                 let span = points.last!.x - start
-                let categoryGradient = Gradient(stops: colorScale.gradientStops(
+                let categoryGradient = colors.mode == .accent ? Gradient(colors: [.accentColor, .accentColor])
+                    : Gradient(stops: colorScale.gradientStops(
                     points: run, width: span, transitionWidth: transitionWidth
                 ).map { .init(color: palette.color(for: $0.category),
                               location: (start + $0.location * span) / max(1, size.width)) })
@@ -98,10 +114,7 @@ struct GradientLineView: View {
         )
 
         context.drawLayer { layer in
-            /*
-             Сначала рисуем горизонтальный градиент категорий:
-             normal → warning → critical.
-             */
+            // Apply the selected colors before masking the fill vertically.
             layer.fill(
                 areaPath,
                 with: .linearGradient(

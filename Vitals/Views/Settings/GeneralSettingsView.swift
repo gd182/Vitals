@@ -1,16 +1,28 @@
+//
+//  GeneralSettingsView.swift
+//  Vitals
+//
+//  Created by gd182 on 8/23/26.
+//
+
 import SwiftUI
 import ServiceManagement
 
 struct GeneralSettingsView: View {
-    @AppStorage("updateInterval") private var updateInterval: Double = 1
-    @AppStorage("backgroundUpdateInterval") private var backgroundInterval: Double?
-    @AppStorage("processUpdateInterval") private var processInterval: Double = 2
-    @AppStorage("temperatureUpdateInterval") private var temperatureInterval: Double = 3
-    @AppStorage("includePrereleaseUpdates") private var includePrereleaseUpdates = false
-    @AppStorage("automaticUpdateChecks")
-    private var automaticUpdateChecks = false
-    @AppStorage("automaticUpdateCheckInterval")
-    private var automaticCheckInterval: UpdateCheckInterval = .daily
+    @AppStorage(PreferenceKeys.updateInterval)
+    private var updateInterval: Double = PreferenceDefaults.updateInterval
+    @AppStorage(PreferenceKeys.backgroundUpdateInterval)
+    private var backgroundInterval: Double?
+    @AppStorage(PreferenceKeys.processUpdateInterval)
+    private var processInterval: Double = PreferenceDefaults.processUpdateInterval
+    @AppStorage(PreferenceKeys.temperatureUpdateInterval)
+    private var temperatureInterval: Double = PreferenceDefaults.temperatureUpdateInterval
+    @AppStorage(PreferenceKeys.includePrereleaseUpdates)
+    private var includePrereleaseUpdates = PreferenceDefaults.includePrereleaseUpdates
+    @AppStorage(PreferenceKeys.automaticUpdateChecks)
+    private var automaticUpdateChecks = PreferenceDefaults.automaticUpdateChecks
+    @AppStorage(PreferenceKeys.automaticUpdateCheckInterval)
+    private var automaticCheckInterval: UpdateCheckInterval = UpdateCheckInterval.defaultValue
     @EnvironmentObject var langManager: LanguageManager
     @StateObject private var loginItem = LoginItemSettings()
     @EnvironmentObject private var updateChecker: UpdateChecker
@@ -31,6 +43,7 @@ struct GeneralSettingsView: View {
                     }
                 }
             }
+            ProcessAccessSettings()
             Section("settings_sampling") {
                 intervalPicker("settings_update_interval", selection: $updateInterval)
                 intervalPicker("settings_background_interval", selection: Binding(
@@ -115,7 +128,7 @@ struct GeneralSettingsView: View {
                 if updateChecker.availableRelease != nil {
                     Button("updates_release_notes") {
                         NotificationCenter.default.post(
-                            name: .init("VitalsShowReleaseNotes"),
+                            name: .vitalsShowReleaseNotes,
                             object: nil
                         )
                     }
@@ -136,7 +149,7 @@ struct GeneralSettingsView: View {
             }
             Section {
                 Button("setup_reopen") {
-                    NotificationCenter.default.post(name: .init("VitalsShowSetup"), object: nil)
+                    NotificationCenter.default.post(name: .vitalsShowSetup, object: nil)
                 }
             }
         }

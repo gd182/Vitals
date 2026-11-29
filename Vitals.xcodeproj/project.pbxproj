@@ -7,40 +7,106 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		AA1000000000000000000010 /* MonitoringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000020; };
-		AA1000000000000000000011 /* MonitoringPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000021; };
-		AA1000000000000000000012 /* ProcessUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000022; };
-		AA1000000000000000000013 /* ProcessListState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000023; };
-		AA1000000000000000000014 /* UsageColorScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000024; };
-		AA1000000000000000000015 /* CircularBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000025; };
-		AA1000000000000000000016 /* HistoryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000026; };
-		AA1000000000000000000017 /* SystemViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000027; };
-		AA1000000000000000000018 /* MonitorWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000028; };
-		0E51DE79303DAC6900C0DB78 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0E51DE78303DAC6900C0DB78 /* Localizable.xcstrings */; };
 		0E209E10309CBE5700D57CF7 /* MarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = 0E209E0F309CBE5700D57CF7 /* MarkdownUI */; };
+		0E51DE79303DAC6900C0DB78 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0E51DE78303DAC6900C0DB78 /* Localizable.xcstrings */; };
+		AA1000000000000000000010 /* Tests/MonitoringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000020 /* Tests/MonitoringTests.swift */; };
+		AA1000000000000000000011 /* Vitals/Models/MonitoringPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000021 /* Vitals/Models/MonitoringPreferences.swift */; };
+		AA1000000000000000000012 /* Vitals/Models/ProcessUsage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000022 /* Vitals/Models/ProcessUsage.swift */; };
+		AA1000000000000000000013 /* Vitals/Models/ProcessListState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000023 /* Vitals/Models/ProcessListState.swift */; };
+		AA1000000000000000000014 /* Vitals/Models/UsageColorScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000024 /* Vitals/Models/UsageColorScale.swift */; };
+		AA1000000000000000000015 /* Vitals/Utils/CircularBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000025 /* Vitals/Utils/CircularBuffer.swift */; };
+		AA1000000000000000000016 /* Vitals/Utils/HistoryData.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000026 /* Vitals/Utils/HistoryData.swift */; };
+		AA1000000000000000000017 /* Vitals/ViewModels/SystemViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000027 /* Vitals/ViewModels/SystemViewModel.swift */; };
+		AA1000000000000000000018 /* Vitals/Services/MonitorWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000028 /* Vitals/Services/MonitorWorker.swift */; };
+		AA1000000000000000000019 /* Vitals/Models/MenuBarModule.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000037 /* Vitals/Models/MenuBarModule.swift */; };
+		AB3300000000000000000000 /* Vitals/Services/ANE/ANETelemetry.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000000 /* Vitals/Services/ANE/ANETelemetry.swift */; };
+		AB3300000000000000000001 /* Vitals/Services/ANE/ANEMonitorSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000001 /* Vitals/Services/ANE/ANEMonitorSession.swift */; };
+		AB3300000000000000000002 /* Vitals/Models/ANEHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000002 /* Vitals/Models/ANEHistory.swift */; };
+		AB3300000000000000000003 /* Vitals/ViewModels/ANEPanelModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000003 /* Vitals/ViewModels/ANEPanelModel.swift */; };
+		AB3300000000000000000004 /* Vitals/Core/ANEMonitorCore/src/Monitor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000004 /* Vitals/Core/ANEMonitorCore/src/Monitor.cpp */; };
+		AB3300000000000000000006 /* Vitals/Core/ANEMonitorCore/src/JSON.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000006 /* Vitals/Core/ANEMonitorCore/src/JSON.cpp */; };
+		AB3300000000000000000007 /* Vitals/Core/ANEMonitorCore/src/Bridge.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AB3400000000000000000007 /* Vitals/Core/ANEMonitorCore/src/Bridge.cpp */; };
+		AC500000000000000000000B /* Helpers/ProcessMonitor/main.mm in Sources */ = {isa = PBXBuildFile; fileRef = AC5000000000000000000001 /* Helpers/ProcessMonitor/main.mm */; };
+		AC500000000000000000000C /* Vitals/Core/ProcessStats.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC5000000000000000000002 /* Vitals/Core/ProcessStats.cpp */; };
+		AC500000000000000000000D /* Vitals/Core/ProcessNames.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AC5000000000000000000003 /* Vitals/Core/ProcessNames.cpp */; };
+		AC500000000000000000000F /* Vitals/Models/ProcessAccessController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC5000000000000000000005 /* Vitals/Models/ProcessAccessController.swift */; };
+		AC5000000000000000000010 /* VitalsProcessHelper in Embed process helper */ = {isa = PBXBuildFile; fileRef = AC5000000000000000000006 /* VitalsProcessHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		AC5000000000000000000021 /* Helpers/ProcessMonitor/BuildInstaller.sh in Embed local installer builder */ = {isa = PBXBuildFile; fileRef = AC5000000000000000000020 /* Helpers/ProcessMonitor/BuildInstaller.sh */; };
+		AA1000000000000000000038 /* Vitals/Models/PreferenceKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA1000000000000000000039 /* Vitals/Models/PreferenceKeys.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		AC5000000000000000000017 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0EDFD9A02FE03AC1002062D0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AC5000000000000000000018;
+			remoteInfo = VitalsProcessHelper;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AC5000000000000000000015 /* Embed process helper */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = Contents/Library/HelperTools;
+			dstSubfolderSpec = 1;
+			files = (
+				AC5000000000000000000010 /* VitalsProcessHelper in Embed process helper */,
+			);
+			name = "Embed process helper";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC5000000000000000000022 /* Embed local installer builder */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 7;
+			files = (
+				AC5000000000000000000021 /* Helpers/ProcessMonitor/BuildInstaller.sh in Embed local installer builder */,
+			);
+			name = "Embed local installer builder";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
-		AA1000000000000000000020 /* MonitoringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/MonitoringTests.swift; sourceTree = SOURCE_ROOT; };
-		AA1000000000000000000021 /* MonitoringPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/MonitoringPreferences.swift; sourceTree = SOURCE_ROOT; };
-		AA1000000000000000000022 /* ProcessUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/ProcessUsage.swift; sourceTree = SOURCE_ROOT; };
-		AA1000000000000000000023 /* ProcessListState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/ProcessListState.swift; sourceTree = SOURCE_ROOT; };
-		AA1000000000000000000024 /* UsageColorScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/UsageColorScale.swift; sourceTree = SOURCE_ROOT; };
-		AA1000000000000000000025 /* CircularBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Utils/CircularBuffer.swift; sourceTree = SOURCE_ROOT; };
-		AA1000000000000000000026 /* HistoryData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Utils/HistoryData.swift; sourceTree = SOURCE_ROOT; };
-		AA1000000000000000000027 /* SystemViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/ViewModels/SystemViewModel.swift; sourceTree = SOURCE_ROOT; };
-		AA1000000000000000000028 /* MonitorWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Services/MonitorWorker.swift; sourceTree = SOURCE_ROOT; };
-		AA1000000000000000000029 /* MonitoringChecks */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = MonitoringChecks; sourceTree = BUILT_PRODUCTS_DIR; };
 		0E51DE78303DAC6900C0DB78 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		0EDFD9CA2FE047CE002062D0 /* Vitals.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Vitals.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0EE8BC3230842EE600FC73FD /* VitalsTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VitalsTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0EE8BC3B3084311200FC73FD /* Vitals.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = Vitals.xctestplan; sourceTree = "<group>"; };
+		AA1000000000000000000020 /* Tests/MonitoringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tests/MonitoringTests.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000021 /* Vitals/Models/MonitoringPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/MonitoringPreferences.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000022 /* Vitals/Models/ProcessUsage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/ProcessUsage.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000023 /* Vitals/Models/ProcessListState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/ProcessListState.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000024 /* Vitals/Models/UsageColorScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/UsageColorScale.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000025 /* Vitals/Utils/CircularBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Utils/CircularBuffer.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000026 /* Vitals/Utils/HistoryData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Utils/HistoryData.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000027 /* Vitals/ViewModels/SystemViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/ViewModels/SystemViewModel.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000028 /* Vitals/Services/MonitorWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Services/MonitorWorker.swift; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000029 /* MonitoringChecks */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = MonitoringChecks; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA1000000000000000000037 /* Vitals/Models/MenuBarModule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/MenuBarModule.swift; sourceTree = SOURCE_ROOT; };
+		AB3400000000000000000000 /* Vitals/Services/ANE/ANETelemetry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Services/ANE/ANETelemetry.swift; sourceTree = SOURCE_ROOT; };
+		AB3400000000000000000001 /* Vitals/Services/ANE/ANEMonitorSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Services/ANE/ANEMonitorSession.swift; sourceTree = SOURCE_ROOT; };
+		AB3400000000000000000002 /* Vitals/Models/ANEHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/ANEHistory.swift; sourceTree = SOURCE_ROOT; };
+		AB3400000000000000000003 /* Vitals/ViewModels/ANEPanelModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/ViewModels/ANEPanelModel.swift; sourceTree = SOURCE_ROOT; };
+		AB3400000000000000000004 /* Vitals/Core/ANEMonitorCore/src/Monitor.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ANEMonitorCore/src/Monitor.cpp; sourceTree = SOURCE_ROOT; };
+		AB3400000000000000000006 /* Vitals/Core/ANEMonitorCore/src/JSON.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ANEMonitorCore/src/JSON.cpp; sourceTree = SOURCE_ROOT; };
+		AB3400000000000000000007 /* Vitals/Core/ANEMonitorCore/src/Bridge.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ANEMonitorCore/src/Bridge.cpp; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000001 /* Helpers/ProcessMonitor/main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = Helpers/ProcessMonitor/main.mm; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000002 /* Vitals/Core/ProcessStats.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ProcessStats.cpp; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000003 /* Vitals/Core/ProcessNames.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Vitals/Core/ProcessNames.cpp; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000005 /* Vitals/Models/ProcessAccessController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/ProcessAccessController.swift; sourceTree = SOURCE_ROOT; };
+		AC5000000000000000000006 /* VitalsProcessHelper */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; path = VitalsProcessHelper; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC5000000000000000000020 /* Helpers/ProcessMonitor/BuildInstaller.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = Helpers/ProcessMonitor/BuildInstaller.sh; sourceTree = SOURCE_ROOT; };
+		AA1000000000000000000039 /* Vitals/Models/PreferenceKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals/Models/PreferenceKeys.swift; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		0EE8BC3A30842FD500FC73FD /* Exceptions for "Vitals" folder in "VitalsTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Models/PreferenceKeys.swift,
 				Models/AppVersion.swift,
 				Models/GitHubRelease.swift,
 				Models/UpdateCheckPolicy.swift,
@@ -73,12 +139,6 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		AA1000000000000000000030 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = ();
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		0EDFD9A52FE03AC1002062D0 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -94,23 +154,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA1000000000000000000030 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		AA1000000000000000000031 /* Monitoring check sources */ = {
+		0E209E0E309CBE5700D57CF7 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				AA1000000000000000000020 /* MonitoringTests.swift */,
-				AA1000000000000000000021 /* MonitoringPreferences.swift */,
-				AA1000000000000000000022 /* ProcessUsage.swift */,
-				AA1000000000000000000023 /* ProcessListState.swift */,
-				AA1000000000000000000024 /* UsageColorScale.swift */,
-				AA1000000000000000000025 /* CircularBuffer.swift */,
-				AA1000000000000000000026 /* HistoryData.swift */,
-				AA1000000000000000000027 /* SystemViewModel.swift */,
-				AA1000000000000000000028 /* MonitorWorker.swift */,
+				AC5000000000000000000020 /* Helpers/ProcessMonitor/BuildInstaller.sh */,
+				AC5000000000000000000001 /* Helpers/ProcessMonitor/main.mm */,
+				AC5000000000000000000002 /* Vitals/Core/ProcessStats.cpp */,
+				AC5000000000000000000003 /* Vitals/Core/ProcessNames.cpp */,
+				AC5000000000000000000005 /* Vitals/Models/ProcessAccessController.swift */,
+				AC5000000000000000000006 /* VitalsProcessHelper */,
 			);
-			name = "Monitoring check sources";
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		0EB5EFA230B4DEF3006D000C /* Recovered References */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = "Recovered References";
 			sourceTree = "<group>";
 		};
 		0EDFD99F2FE03AC1002062D0 = {
@@ -125,33 +196,38 @@
 				0EE8BC3230842EE600FC73FD /* VitalsTests.xctest */,
 				0EE8BC3330842EE600FC73FD /* VitalsTests */,
 				0E209E0E309CBE5700D57CF7 /* Frameworks */,
+				0EB5EFA230B4DEF3006D000C /* Recovered References */,
 			);
 			sourceTree = "<group>";
 		};
-		0E209E0E309CBE5700D57CF7 /* Frameworks */ = {
+		AA1000000000000000000031 /* Monitoring check sources */ = {
 			isa = PBXGroup;
 			children = (
+				AB3400000000000000000000 /* Vitals/Services/ANE/ANETelemetry.swift */,
+				AB3400000000000000000001 /* Vitals/Services/ANE/ANEMonitorSession.swift */,
+				AB3400000000000000000002 /* Vitals/Models/ANEHistory.swift */,
+				AB3400000000000000000003 /* Vitals/ViewModels/ANEPanelModel.swift */,
+				AB3400000000000000000004 /* Vitals/Core/ANEMonitorCore/src/Monitor.cpp */,
+				AB3400000000000000000006 /* Vitals/Core/ANEMonitorCore/src/JSON.cpp */,
+				AB3400000000000000000007 /* Vitals/Core/ANEMonitorCore/src/Bridge.cpp */,
+				AA1000000000000000000020 /* Tests/MonitoringTests.swift */,
+				AA1000000000000000000021 /* Vitals/Models/MonitoringPreferences.swift */,
+				AA1000000000000000000022 /* Vitals/Models/ProcessUsage.swift */,
+				AA1000000000000000000023 /* Vitals/Models/ProcessListState.swift */,
+				AA1000000000000000000024 /* Vitals/Models/UsageColorScale.swift */,
+				AA1000000000000000000025 /* Vitals/Utils/CircularBuffer.swift */,
+				AA1000000000000000000026 /* Vitals/Utils/HistoryData.swift */,
+				AA1000000000000000000027 /* Vitals/ViewModels/SystemViewModel.swift */,
+				AA1000000000000000000028 /* Vitals/Services/MonitorWorker.swift */,
+				AA1000000000000000000039 /* Vitals/Models/PreferenceKeys.swift */,
+				AA1000000000000000000037 /* Vitals/Models/MenuBarModule.swift */,
 			);
-			name = Frameworks;
+			name = "Monitoring check sources";
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AA1000000000000000000032 /* MonitoringChecks */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = AA1000000000000000000036;
-			buildPhases = (
-				AA1000000000000000000033 /* Sources */,
-				AA1000000000000000000030 /* Frameworks */,
-			);
-			buildRules = ();
-			dependencies = ();
-			name = MonitoringChecks;
-			productName = MonitoringChecks;
-			productReference = AA1000000000000000000029;
-			productType = "com.apple.product-type.tool";
-		};
 		0EDFD9A72FE03AC1002062D0 /* Vitals */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 0EDFD9B32FE03AC2002062D0 /* Build configuration list for PBXNativeTarget "Vitals" */;
@@ -159,10 +235,13 @@
 				0EDFD9A42FE03AC1002062D0 /* Sources */,
 				0EDFD9A52FE03AC1002062D0 /* Frameworks */,
 				0EDFD9A62FE03AC1002062D0 /* Resources */,
+				AC5000000000000000000015 /* Embed process helper */,
+				AC5000000000000000000022 /* Embed local installer builder */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AC5000000000000000000019 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				0EDFD9AA2FE03AC1002062D0 /* Vitals */,
@@ -196,6 +275,37 @@
 			productName = VitalsTests;
 			productReference = 0EE8BC3230842EE600FC73FD /* VitalsTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		AA1000000000000000000032 /* MonitoringChecks */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA1000000000000000000036 /* Build configuration list for PBXNativeTarget "MonitoringChecks" */;
+			buildPhases = (
+				AA1000000000000000000033 /* Sources */,
+				AA1000000000000000000030 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MonitoringChecks;
+			productName = MonitoringChecks;
+			productReference = AA1000000000000000000029 /* MonitoringChecks */;
+			productType = "com.apple.product-type.tool";
+		};
+		AC5000000000000000000018 /* VitalsProcessHelper */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AC500000000000000000001A /* Build configuration list for PBXNativeTarget "VitalsProcessHelper" */;
+			buildPhases = (
+				AC5000000000000000000014 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VitalsProcessHelper;
+			productName = VitalsProcessHelper;
+			productReference = AC5000000000000000000006 /* VitalsProcessHelper */;
+			productType = "com.apple.product-type.tool";
 		};
 /* End PBXNativeTarget section */
 
@@ -235,6 +345,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				AC5000000000000000000018 /* VitalsProcessHelper */,
 				0EDFD9A72FE03AC1002062D0 /* Vitals */,
 				0EE8BC3130842EE600FC73FD /* VitalsTests */,
 				AA1000000000000000000032 /* MonitoringChecks */,
@@ -261,22 +372,6 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		AA1000000000000000000033 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				AA1000000000000000000010,
-				AA1000000000000000000011,
-				AA1000000000000000000012,
-				AA1000000000000000000013,
-				AA1000000000000000000014,
-				AA1000000000000000000015,
-				AA1000000000000000000016,
-				AA1000000000000000000017,
-				AA1000000000000000000018,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		0EDFD9A42FE03AC1002062D0 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -291,36 +386,53 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA1000000000000000000033 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC500000000000000000000F /* Vitals/Models/ProcessAccessController.swift in Sources */,
+				AB3300000000000000000000 /* Vitals/Services/ANE/ANETelemetry.swift in Sources */,
+				AB3300000000000000000001 /* Vitals/Services/ANE/ANEMonitorSession.swift in Sources */,
+				AB3300000000000000000002 /* Vitals/Models/ANEHistory.swift in Sources */,
+				AB3300000000000000000003 /* Vitals/ViewModels/ANEPanelModel.swift in Sources */,
+				AB3300000000000000000004 /* Vitals/Core/ANEMonitorCore/src/Monitor.cpp in Sources */,
+				AB3300000000000000000006 /* Vitals/Core/ANEMonitorCore/src/JSON.cpp in Sources */,
+				AB3300000000000000000007 /* Vitals/Core/ANEMonitorCore/src/Bridge.cpp in Sources */,
+				AA1000000000000000000010 /* Tests/MonitoringTests.swift in Sources */,
+				AA1000000000000000000011 /* Vitals/Models/MonitoringPreferences.swift in Sources */,
+				AA1000000000000000000012 /* Vitals/Models/ProcessUsage.swift in Sources */,
+				AA1000000000000000000013 /* Vitals/Models/ProcessListState.swift in Sources */,
+				AA1000000000000000000014 /* Vitals/Models/UsageColorScale.swift in Sources */,
+				AA1000000000000000000015 /* Vitals/Utils/CircularBuffer.swift in Sources */,
+				AA1000000000000000000016 /* Vitals/Utils/HistoryData.swift in Sources */,
+				AA1000000000000000000017 /* Vitals/ViewModels/SystemViewModel.swift in Sources */,
+				AA1000000000000000000018 /* Vitals/Services/MonitorWorker.swift in Sources */,
+				AA1000000000000000000038 /* Vitals/Models/PreferenceKeys.swift in Sources */,
+				AA1000000000000000000019 /* Vitals/Models/MenuBarModule.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC5000000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC500000000000000000000B /* Helpers/ProcessMonitor/main.mm in Sources */,
+				AC500000000000000000000C /* Vitals/Core/ProcessStats.cpp in Sources */,
+				AC500000000000000000000D /* Vitals/Core/ProcessNames.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		AC5000000000000000000019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AC5000000000000000000018 /* VitalsProcessHelper */;
+			targetProxy = AC5000000000000000000017 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
-		AA1000000000000000000034 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGNING_ALLOWED = NO;
-				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Debug;
-		};
-		AA1000000000000000000035 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGNING_ALLOWED = NO;
-				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_COMPILATION_MODE = singlefile;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
 		0EDFD9B12FE03AC2002062D0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -375,15 +487,28 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vitals/Core/ANEMonitorCore/include",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				OTHER_CPLUSPLUSFLAGS = "$(inherited)";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					IOKit,
+					"-framework",
+					CoreFoundation,
+				);
 				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Vitals/Core/ANEMonitorCore/include";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 			};
 			name = Debug;
@@ -436,14 +561,27 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/Vitals/Core/ANEMonitorCore/include",
+				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				OTHER_CPLUSPLUSFLAGS = "$(inherited)";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					IOKit,
+					"-framework",
+					CoreFoundation,
+				);
 				SDKROOT = macosx;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_INCLUDE_PATHS = "$(inherited) $(SRCROOT)/Vitals/Core/ANEMonitorCore/include";
 			};
 			name = Release;
 		};
@@ -453,11 +591,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -466,7 +606,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0b1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.gd182.Vitals;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -487,11 +627,13 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
 				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
@@ -500,7 +642,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.6;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.2.0b1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.gd182.Vitals;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -550,18 +692,82 @@
 			};
 			name = Release;
 		};
+		AA1000000000000000000034 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AA1000000000000000000035 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGNING_ALLOWED = NO;
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = singlefile;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		AC500000000000000000001B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++23";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/Vitals/Core";
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
+				OTHER_CODE_SIGN_FLAGS = "--identifier com.gd182.Vitals.ProcessMonitor";
+				OTHER_LDFLAGS = (
+					"-framework",
+					Foundation,
+					"-framework",
+					Security,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.gd182.Vitals.ProcessMonitor;
+				PRODUCT_NAME = VitalsProcessHelper;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		AC500000000000000000001C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++23";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				HEADER_SEARCH_PATHS = "$(SRCROOT)/Vitals/Core";
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
+				OTHER_CODE_SIGN_FLAGS = "--identifier com.gd182.Vitals.ProcessMonitor";
+				OTHER_LDFLAGS = (
+					"-framework",
+					Foundation,
+					"-framework",
+					Security,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.gd182.Vitals.ProcessMonitor;
+				PRODUCT_NAME = VitalsProcessHelper;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AA1000000000000000000036 /* Build configuration list for MonitoringChecks */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				AA1000000000000000000034 /* Debug */,
-				AA1000000000000000000035 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		0EDFD9A32FE03AC1002062D0 /* Build configuration list for PBXProject "Vitals" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -585,6 +791,24 @@
 			buildConfigurations = (
 				0EE8BC3630842EE600FC73FD /* Debug */,
 				0EE8BC3730842EE600FC73FD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA1000000000000000000036 /* Build configuration list for PBXNativeTarget "MonitoringChecks" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA1000000000000000000034 /* Debug */,
+				AA1000000000000000000035 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AC500000000000000000001A /* Build configuration list for PBXNativeTarget "VitalsProcessHelper" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC500000000000000000001B /* Debug */,
+				AC500000000000000000001C /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

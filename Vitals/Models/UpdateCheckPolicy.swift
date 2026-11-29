@@ -12,6 +12,8 @@ nonisolated enum UpdateCheckInterval: Int, CaseIterable, Identifiable {
     case weekly = 604800
     case monthly = 3
 
+    static let defaultValue: Self = .daily
+
     var id: Self {
         self
     }
@@ -46,7 +48,7 @@ nonisolated enum UpdateCheckPolicy {
     static func shouldCheck(
         enabled: Bool,
         lastAttempt: Date?,
-        interval: UpdateCheckInterval = .daily,
+        interval: UpdateCheckInterval = UpdateCheckInterval.defaultValue,
         calendar: Calendar = .current,
         now: Date
     ) -> Bool {
@@ -65,7 +67,7 @@ nonisolated enum UpdateCheckPolicy {
     static func nextCheckDate(
         enabled: Bool,
         lastAttempt: Date?,
-        interval: UpdateCheckInterval = .daily,
+        interval: UpdateCheckInterval = UpdateCheckInterval.defaultValue,
         calendar: Calendar = .current,
         now: Date
     ) -> Date? {

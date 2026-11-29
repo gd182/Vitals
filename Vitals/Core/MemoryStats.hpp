@@ -20,9 +20,18 @@ namespace Vitals
 
     struct MemoryUsage
     {
-        uint64_t totalBytes;
-        uint64_t usedBytes;
-        float usedPercent;
+        uint64_t totalBytes = 0;
+        uint64_t usedBytes = 0;
+        float usedPercent = 0;
+        uint64_t appBytes = 0;
+        uint64_t wiredBytes = 0;
+        uint64_t compressedBytes = 0;
+        uint64_t cachedBytes = 0;
+        bool available = false;
+    };
+
+    struct MemoryPages {
+        uint64_t anonymous, purgeable, wired, compressed, fileBacked, speculative;
     };
 
     class MemoryStats
@@ -31,6 +40,7 @@ namespace Vitals
         MemoryStats();
         ~MemoryStats() = default;
         MemoryUsage getUsage();
+        static MemoryUsage calculateUsage(uint64_t totalBytes, uint64_t pageSize, const MemoryPages& pages);
         std::optional<SwapUsage> getSwapUsage() const;
         std::optional<MemoryPressure> getMemoryPressure() const;
     private:

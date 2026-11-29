@@ -12,6 +12,18 @@ nonisolated struct MenuBarPreferences: Equatable {
     let ram: Bool
     let gpu: Bool
     let ane: Bool
+    let order: [MenuBarModule]
+
+    var enabledModules: [MenuBarModule] {
+        order.filter { module in
+            switch module {
+            case .cpu: cpu
+            case .ram: ram
+            case .gpu: gpu
+            case .ane: ane
+            }
+        }
+    }
 
     init(defaults: UserDefaults = .standard) {
         let cpu = defaults.object(forKey:
@@ -31,5 +43,12 @@ nonisolated struct MenuBarPreferences: Equatable {
         self.ram = ram
         self.gpu = gpu
         self.ane = ane
+        let names = defaults.array(forKey: PreferenceKeys.menuBarOrder)?.compactMap { $0 as? String }
+            ?? PreferenceDefaults.menuBarOrder
+        order = (names + PreferenceDefaults.menuBarOrder).reduce(into: []) { order, name in
+            guard let module = MenuBarModule.allCases.first(where: { $0.title == name }),
+                  !order.contains(module) else { return }
+            order.append(module)
+        }
     }
 }

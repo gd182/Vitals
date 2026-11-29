@@ -1130,6 +1130,12 @@ struct PopoverSmokeTests {
     @MainActor static func click(_ point: NSPoint, in view: NSView) {
         let window = view.window!
         let location = view.convert(point, to: nil)
+        if view is NSStatusBarButton {
+            // Status-item actions read the live pointer because AppKit can synthesize event coordinates.
+            let screenPoint = window.convertPoint(toScreen: location)
+            let displayTop = NSScreen.screens.first!.frame.maxY
+            assert(CGWarpMouseCursorPosition(CGPoint(x: screenPoint.x, y: displayTop - screenPoint.y)) == .success)
+        }
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             let event = NSEvent.mouseEvent(with: type, location: location, modifierFlags: [],
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
@@ -1280,6 +1286,322 @@ struct PopoverSmokeTests {
         }
     }
 
+    @MainActor static func groupedMenuBarSteps(for delegate: AppDelegate) -> [(Double, @MainActor () -> Void)] {
+        var steps: [(Double, @MainActor () -> Void)] = []
+        var originalPointer = NSPoint.zero
+        var originalItem: NSStatusItem?
+        var previousImage: NSImage?
+        steps.append((0.2, {
+            // Suspend live samples while asserting deterministic rendering inputs.
+            NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.willSleepNotification, object: nil)
+            overrideDefaults(["menuBarCPU": true, "menuBarRAM": true, "menuBarGPU": true,
+                              "menuBarANE": true, "menuBarOrder": ["GPU", "CPU", "RAM", "ANE"]])
+        }))
+        steps.append((0.3, {
+            let controller = delegate.menuBarController
+            originalItem = controller.statusItem
+            assert(controller.layout.modules == [.gpu, .cpu, .ram, .ane])
+            assert(controller.statusItem?.length == 144)
+            assert(controller.statusItem?.autosaveName == "Vitals.ModuleGroup")
+            let button = controller.statusItem!.button!
+            assert(button.image!.isTemplate && button.image!.size == NSSize(width: 144, height: 22))
+            assert(button.accessibilityLabel()!.contains("Apple Neural Engine"))
+            let bitmap = NSBitmapImageRep(data: button.image!.tiffRepresentation!)!
+            for (index, module) in controller.layout.modules.enumerated() {
+                let start = index * bitmap.pixelsWide / 4
+                let end = (index + 1) * bitmap.pixelsWide / 4
+                let hasInk = (start..<end).contains { x in
+                    (0..<bitmap.pixelsHigh).contains { y in bitmap.colorAt(x: x, y: y)!.alphaComponent > 0.1 }
+                }
+                assert(hasInk, "Each segment, including ANE, must contain visible glyphs")
+                let rect = controller.segmentRect(for: module)!
+                let tooltip = controller.view(button, stringForToolTip: 0,
+                    point: NSPoint(x: rect.midX, y: rect.midY), userData: nil)
+                assert(tooltip.hasPrefix(module == .ane ? "Apple Neural Engine" : module.title + " "))
+            }
+            for module in MenuBarModule.allCases {
+                delegate.menuBarController.popover(for: module).behavior = .applicationDefined
+                delegate.menuBarController.popover(for: module).animates = false
+            }
+            for theme in [NSAppearance.Name.aqua, .darkAqua] {
+                button.appearance = NSAppearance(named: theme)
+                snapshot(button.window!, name: "menu-bar-group-\(theme.rawValue)")
+            }
+            button.appearance = nil
+            previousImage = button.image
+            delegate.vm.menuBarMetrics.update(cpu: 31, ram: 42, gpu: 53)
+            assert(button.image === previousImage, "Sequential metric publications must be coalesced")
+        }))
+        steps.append((0.1, {
+            let button = delegate.menuBarController.statusItem!.button!
+            assert(button.image !== previousImage)
+            assert(button.accessibilityLabel() == "GPU 53%, CPU 31%, RAM 42%, Apple Neural Engine")
+            previousImage = button.image
+            delegate.vm.menuBarMetrics.update(cpu: 31, ram: 42, gpu: 53)
+        }))
+        steps.append((0.1, {
+            assert(delegate.menuBarController.statusItem!.button!.image === previousImage,
+                   "Unchanged displayed values must preserve the image")
+            NSWorkspace.shared.notificationCenter.post(name: NSWorkspace.didWakeNotification, object: nil)
+        }))
+        for module in [MenuBarModule.gpu, .cpu, .ram, .ane] {
+            steps.append((0.2, {
+                originalPointer = NSEvent.mouseLocation
+                let controller = delegate.menuBarController
+                let rect = controller.segmentRect(for: module)!
+                click(NSPoint(x: rect.midX, y: rect.midY), in: controller.statusItem!.button!)
+            }))
+            steps.append((0.3, {
+                let controller = delegate.menuBarController
+                let popover = controller.popover(for: module)
+                assert(popover.isShown)
+                assert(popover.positioningRect == controller.segmentRect(for: module)!)
+                assert(MenuBarModule.allCases.filter { controller.popover(for: $0).isShown } == [module])
+                let rect = controller.segmentRect(for: module)!
+                click(NSPoint(x: rect.midX, y: rect.midY), in: controller.statusItem!.button!)
+            }))
+            steps.append((0.2, {
+                let displayTop = NSScreen.screens.first!.frame.maxY
+                assert(CGWarpMouseCursorPosition(CGPoint(x: originalPointer.x, y: displayTop - originalPointer.y)) == .success)
+                assert(!delegate.menuBarController.popover(for: module).isShown)
+            }))
+        }
+        steps.append((0.2, { delegate.toggleRAMPopover() }))
+        steps.append((0.3, {
+            assert(delegate.popoverRAM.isShown)
+            overrideDefaults(["menuBarOrder": ["RAM", "ANE", "GPU", "CPU"]])
+        }))
+        steps.append((0.3, {
+            assert(delegate.menuBarController.statusItem === originalItem)
+            assert(delegate.menuBarController.layout.modules == [.ram, .ane, .gpu, .cpu])
+            assert(delegate.popoverRAM.isShown)
+            assert(delegate.popoverRAM.positioningRect == delegate.menuBarController.segmentRect(for: .ram)!)
+            overrideDefaults(["menuBarRAM": false])
+        }))
+        steps.append((0.3, {
+            assert(!delegate.popoverRAM.isShown)
+            assert(delegate.menuBarController.statusItem === originalItem)
+            assert(delegate.menuBarController.statusItem?.length == 108)
+            assert(delegate.menuBarController.segmentRect(for: .ram) == nil)
+            overrideDefaults(["menuBarCPU": false, "menuBarGPU": false, "menuBarANE": false])
+        }))
+        steps.append((0.3, {
+            assert(delegate.menuBarController.layout.modules == [.cpu])
+            assert(delegate.menuBarController.statusItem?.length == 36)
+            overrideDefaults(["menuBarCPU": true, "menuBarRAM": true, "menuBarGPU": true,
+                              "menuBarANE": false, "menuBarOrder": ["CPU", "RAM", "GPU", "ANE"]])
+        }))
+        steps.append((0.3, {
+            assert(delegate.menuBarController.statusItem === originalItem)
+            assert(delegate.menuBarController.layout.modules == [.cpu, .ram, .gpu])
+            assert(delegate.menuBarController.statusItem?.length == 108)
+            print("Grouped menu-bar composition, coalescing, clicks, segment anchors, live order and disabling passed")
+            var arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+            arguments.removeValue(forKey: "menuBarOrder")
+            UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/usr/bin/defaults")
+            process.arguments = ["write", Bundle.main.bundleIdentifier!, "menuBarOrder", "-array", "GPU", "CPU", "RAM", "ANE"]
+            try! process.run()
+            process.waitUntilExit()
+            assert(process.terminationStatus == 0)
+        }))
+        steps.append((2.0, {
+            assert(delegate.menuBarController.layout.modules == [.gpu, .cpu, .ram],
+                   "An external defaults write must reorder segments without restarting")
+            UserDefaults.standard.removeObject(forKey: "menuBarOrder")
+            overrideDefaults(["menuBarOrder": ["CPU", "RAM", "GPU", "ANE"]])
+        }))
+        steps.append((0.3, {
+            assert(delegate.menuBarController.layout.modules == [.cpu, .ram, .gpu])
+            print("External defaults-write order change and restoration passed")
+        }))
+        return steps
+    }
+
+    @MainActor static func menuBarTransitionSteps(for delegate: AppDelegate) -> [(Double, @MainActor () -> Void)] {
+        let controller = delegate.menuBarController
+        var observers: [NSObjectProtocol] = []
+        var closing = Set<MenuBarModule>()
+        var closedCount = 0
+        var expectedCloseAnimation = false
+        var fastCloseCount = 0
+        var animatedCloseCount = 0
+        var previousAnimations: [MenuBarModule: Bool] = [:]
+        var previousArguments: [String: Any] = [:]
+        func assertOnly(_ module: MenuBarModule?) {
+            let shown = MenuBarModule.allCases.filter { controller.popover(for: $0).isShown }
+            assert(shown == (module.map { [$0] } ?? []))
+        }
+        return [
+            (0.2, {
+                previousArguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+                overrideDefaults(["menuBarCPU": true, "menuBarRAM": true, "menuBarGPU": true, "menuBarANE": true])
+                controller.updatePreferences()
+                for module in MenuBarModule.allCases {
+                    let popover = controller.popover(for: module)
+                    assert(popover.behavior == .applicationDefined)
+                    previousAnimations[module] = popover.animates
+                    popover.animates = true
+                    for name in [NSPopover.willCloseNotification, NSPopover.didCloseNotification, NSPopover.willShowNotification] {
+                        observers.append(NotificationCenter.default.addObserver(forName: name, object: popover, queue: .main) { _ in
+                            MainActor.assumeIsolated {
+                                if name == NSPopover.willCloseNotification {
+                                    assert(popover.animates == expectedCloseAnimation,
+                                           "Switching must skip the closing animation; ordinary dismissal must preserve it")
+                                    if popover.animates { animatedCloseCount += 1 } else { fastCloseCount += 1 }
+                                    closing.insert(module)
+                                }
+                                if name == NSPopover.didCloseNotification { closing.remove(module); closedCount += 1 }
+                                if name == NSPopover.willShowNotification {
+                                    assert(closing.isEmpty, "A new presentation must wait for all closing animations")
+                                }
+                            }
+                        })
+                    }
+                }
+                controller.togglePopover(for: .ane)
+            }),
+            (0.8, {
+                assertOnly(.ane)
+                controller.togglePopover(for: .gpu)
+                controller.togglePopover(for: .ane)
+            }),
+            (0.8, {
+                assertOnly(.ane)
+                assert(closedCount > 0)
+                controller.togglePopover(for: .gpu)
+                controller.togglePopover(for: .ram)
+                controller.togglePopover(for: .cpu)
+            }),
+            (0.8, {
+                assertOnly(.cpu)
+                controller.togglePopover(for: .gpu)
+                controller.togglePopover(for: .gpu)
+            }),
+            (0.8, {
+                assertOnly(nil)
+                controller.togglePopover(for: .ane)
+            }),
+            (0.8, {
+                assertOnly(.ane)
+                controller.togglePopover(for: .gpu)
+                controller.closePopovers()
+            }),
+            (0.8, {
+                assertOnly(nil)
+                controller.togglePopover(for: .ane)
+            }),
+            (0.8, {
+                assertOnly(.ane)
+                controller.togglePopover(for: .gpu)
+                overrideDefaults(["menuBarGPU": false])
+                controller.updatePreferences()
+            }),
+            (0.8, {
+                assertOnly(nil)
+                assert(closing.isEmpty)
+                assert(MenuBarModule.allCases.allSatisfy { controller.popover(for: $0).animates })
+                controller.togglePopover(for: .ane)
+            }),
+            (0.8, {
+                assertOnly(.ane)
+                expectedCloseAnimation = true
+                controller.togglePopover(for: .ane)
+            }),
+            (0.8, {
+                assertOnly(nil)
+                controller.popover(for: .cpu).animates = false
+                controller.togglePopover(for: .cpu)
+            }),
+            (0.8, {
+                assertOnly(.cpu)
+                expectedCloseAnimation = false
+                controller.togglePopover(for: .ram)
+                assert(!controller.popover(for: .cpu).animates,
+                       "Switching must preserve an originally disabled animation flag")
+            }),
+            (0.8, {
+                assertOnly(.ram)
+                expectedCloseAnimation = true
+                controller.closePopovers()
+            }),
+            (0.8, {
+                assertOnly(nil)
+                assert(closing.isEmpty)
+                assert(fastCloseCount > 0 && animatedCloseCount > 0)
+                assert(controller.popover(for: .ram).animates)
+                observers.forEach { NotificationCenter.default.removeObserver($0) }
+                observers.removeAll()
+                for (module, animates) in previousAnimations {
+                    controller.popover(for: module).animates = animates
+                }
+                UserDefaults.standard.setVolatileDomain(previousArguments, forName: UserDefaults.argumentDomain)
+                NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: UserDefaults.standard)
+                controller.updatePreferences()
+                print("Menu-bar transitions, latest request, cancellation, disabled pending module, fast switching and original animation flags passed")
+            })
+        ]
+    }
+
+    @MainActor static func menuBarEscapeSteps(for delegate: AppDelegate) -> [(Double, @MainActor () -> Void)] {
+        let controller = delegate.menuBarController
+        var arguments: [String: Any] = [:]
+        var previousAnimates = true
+        var child: NSPanel?
+        func postKey(_ key: UInt16, characters: String, to window: NSWindow) {
+            let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, characters: characters, charactersIgnoringModifiers: characters,
+                isARepeat: false, keyCode: key)!
+            NSApp.postEvent(event, atStart: false)
+        }
+        return [
+            (0.2, {
+                arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+                overrideDefaults(["menuBarANE": true])
+                controller.updatePreferences()
+                previousAnimates = delegate.popoverANE.animates
+                delegate.popoverANE.animates = false
+                delegate.toggleANEPopover()
+            }),
+            (0.3, {
+                assert(delegate.popoverANE.isShown)
+                let window = delegate.popoverANE.contentViewController!.view.window!
+                let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 80, height: 60),
+                                    styleMask: [.borderless], backing: .buffered, defer: false)
+                panel.isReleasedWhenClosed = false
+                window.addChildWindow(panel, ordered: .above)
+                child = panel
+                postKey(53, characters: "\u{1b}", to: panel)
+            }),
+            (0.3, {
+                assert(delegate.popoverANE.isShown, "A child window must receive its own Escape")
+                if let child {
+                    child.parent?.removeChildWindow(child)
+                    child.close()
+                }
+                child = nil
+                let window = delegate.popoverANE.contentViewController!.view.window!
+                postKey(0, characters: "a", to: window)
+            }),
+            (0.3, {
+                assert(delegate.popoverANE.isShown, "Ordinary keys must not close a popover")
+                let window = delegate.popoverANE.contentViewController!.view.window!
+                postKey(53, characters: "\u{1b}", to: window)
+            }),
+            (0.5, {
+                assert(!delegate.popoverANE.isShown)
+                assert(delegate.popoverANE.contentViewController == nil)
+                delegate.popoverANE.animates = previousAnimates
+                UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+                NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: UserDefaults.standard)
+                controller.updatePreferences()
+                print("Menu-bar local Escape, child-window routing, ordinary keys and teardown passed")
+            })
+        ]
+    }
+
     @MainActor static func main() {
         let app = NSApplication.shared
         if CommandLine.arguments.contains("--block-settings-only") {
@@ -1326,6 +1648,33 @@ struct PopoverSmokeTests {
             app.run()
             return
         }
+        if CommandLine.arguments.contains("--menu-bar-escape-only") {
+            overrideDefaults(["hasCompletedSetup": true, "automaticUpdateChecks": false,
+                              "updateInterval": 60.0, "backgroundUpdateInterval": 60.0])
+            let delegate = AppDelegate(workspaceNotificationCenter: NotificationCenter())
+            delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
+            schedule(menuBarEscapeSteps(for: delegate))
+            app.run()
+            return
+        }
+        if CommandLine.arguments.contains("--menu-bar-transitions-only") {
+            overrideDefaults(["hasCompletedSetup": true, "automaticUpdateChecks": false,
+                              "updateInterval": 60.0, "backgroundUpdateInterval": 60.0])
+            let delegate = AppDelegate(workspaceNotificationCenter: NotificationCenter())
+            delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
+            schedule(menuBarTransitionSteps(for: delegate))
+            app.run()
+            return
+        }
+        if CommandLine.arguments.contains("--menu-bar-only") {
+            overrideDefaults(["hasCompletedSetup": true, "automaticUpdateChecks": false,
+                              "updateInterval": 60.0, "backgroundUpdateInterval": 60.0])
+            let delegate = AppDelegate(workspaceNotificationCenter: NotificationCenter())
+            delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
+            schedule(groupedMenuBarSteps(for: delegate))
+            app.run()
+            return
+        }
         checkProcessListGeometry()
         checkMetricHelpGeometry()
         checkGPUStatusGeometry()
@@ -1345,9 +1694,9 @@ struct PopoverSmokeTests {
         // can delay AppKit's launch callback past the first scheduled assertion.
         delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification, object: app))
         var steps: [(Double, @MainActor () -> Void)] = [(0.3, {
-            assert(delegate.statusItemCPU != nil)
-            assert(delegate.statusItemCPU?.length == 36)
-            assert(delegate.statusItemRAM?.length == 36 && delegate.statusItemGPU?.length == 36)
+            assert(delegate.menuBarController.statusItem != nil)
+            assert(delegate.menuBarController.statusItem?.length == 108)
+            assert(delegate.menuBarController.layout.modules == [.cpu, .ram, .gpu])
             assert(delegate.setupWindow != nil)
             delegate.setupWindow?.close()
             assert(delegate.setupWindow == nil)
@@ -1361,6 +1710,9 @@ struct PopoverSmokeTests {
             delegate.popoverRAM.animates = false
             delegate.popoverGPU.animates = false
         })]
+        steps += groupedMenuBarSteps(for: delegate)
+        steps += menuBarTransitionSteps(for: delegate)
+        steps += menuBarEscapeSteps(for: delegate)
         let resizePopover = NSPopover()
         resizePopover.behavior = .applicationDefined
         let resizeAnimator = PopoverResizeAnimator(popover: resizePopover, reduceMotion: { false })
@@ -1380,7 +1732,7 @@ struct PopoverSmokeTests {
                 )
                 controller.sizingOptions = []
                 resizePopover.contentViewController = controller
-                let button = delegate.statusItemCPU!.button!
+                let button = delegate.menuBarController.statusItem!.button!
                 resizePopover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
             }))
             steps.append((0.3, {
@@ -1437,7 +1789,7 @@ struct PopoverSmokeTests {
         let helpPopover = NSPopover()
         helpPopover.behavior = .applicationDefined
         steps += helpInteractionSteps(for: MetricHelpTopic.allCases, in: helpPopover,
-                                      anchor: { delegate.statusItemGPU!.button! })
+                                      anchor: { delegate.menuBarController.statusItem!.button! })
         let gapPopover = NSPopover()
         gapPopover.behavior = .applicationDefined
         steps.append((0.2, {
@@ -1451,7 +1803,7 @@ struct PopoverSmokeTests {
                 .frame(width: 300).background(Color.white).defaultAppStorage(defaults)
             gapPopover.contentViewController = NSHostingController(rootView: chart)
             gapPopover.animates = false
-            let anchor = delegate.statusItemGPU!.button!
+            let anchor = delegate.menuBarController.statusItem!.button!
             gapPopover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
         }))
         steps.append((0.4, {
@@ -1470,7 +1822,7 @@ struct PopoverSmokeTests {
                 .padding(12).frame(width: 300).background(Color.white)
                 .environment(\.locale, Locale(identifier: "ru")).preferredColorScheme(.light)
                 gapPopover.contentViewController = NSHostingController(rootView: chart)
-                let anchor = delegate.statusItemGPU!.button!
+                let anchor = delegate.menuBarController.statusItem!.button!
                 gapPopover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
             }))
             steps.append((0.3, {
@@ -1575,17 +1927,18 @@ struct PopoverSmokeTests {
             overrideDefaults(["menuBarRAM": false, "menuBarGPU": false, "menuBarANE": false])
         }))
         steps.append((0.3, {
-            assert(delegate.statusItemCPU != nil)
-            assert(delegate.statusItemRAM == nil && delegate.statusItemGPU == nil)
+            assert(delegate.menuBarController.statusItem?.length == 36)
+            assert(delegate.menuBarController.layout.modules == [.cpu])
             overrideDefaults(["menuBarCPU": false])
         }))
         steps.append((0.3, {
-            assert(delegate.statusItemCPU != nil)
+            assert(delegate.menuBarController.layout.modules == [.cpu])
             overrideDefaults(["menuBarCPU": true, "menuBarRAM": true, "menuBarGPU": true, "menuBarANE": true])
             delegate.showSetup()
         }))
         steps.append((0.5, {
-            assert(delegate.statusItemRAM != nil && delegate.statusItemGPU != nil)
+            assert(delegate.menuBarController.statusItem?.length == 144)
+            assert(delegate.menuBarController.layout.modules == [.cpu, .ram, .gpu, .ane])
             assert(delegate.setupWindow != nil)
             snapshot(delegate.setupWindow!, name: "setup")
             delegate.setupWindow?.close()

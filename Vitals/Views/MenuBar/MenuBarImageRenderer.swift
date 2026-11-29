@@ -18,7 +18,7 @@ enum MenuBarImageRenderer {
 
         // Prepare immutable text once; AppKit may invoke the drawing handler repeatedly.
         let titleFont = NSFont.systemFont(
-            ofSize: 8,
+            ofSize: module == .ane ? 12 : 8,
             weight: .light
         )
 
@@ -53,7 +53,7 @@ enum MenuBarImageRenderer {
 
             let titleRect = NSRect(
                 x: (rect.width - titleSize.width) / 2,
-                y: rect.height - titleSize.height,
+                y: module == .ane ? (rect.height - titleSize.height) / 2 : rect.height - titleSize.height,
                 width: titleSize.width,
                 height: titleSize.height
             )
@@ -66,7 +66,7 @@ enum MenuBarImageRenderer {
             )
 
             title.draw(in: titleRect)
-            value.draw(in: valueRect)
+            if module != .ane { value.draw(in: valueRect) }
 
             return true
         }
@@ -75,4 +75,17 @@ enum MenuBarImageRenderer {
 
         return image
     }
+    static func compose(_ segments: [NSImage]) -> NSImage {
+        let size = NSSize(width: CGFloat(segments.count) * MenuBarLayout.segmentWidth, height: 22)
+        let image = NSImage(size: size, flipped: false) { rect in
+            for (index, segment) in segments.enumerated() {
+                segment.draw(in: NSRect(x: rect.minX + CGFloat(index) * MenuBarLayout.segmentWidth,
+                                       y: rect.minY, width: MenuBarLayout.segmentWidth, height: rect.height))
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
+    }
+
 }

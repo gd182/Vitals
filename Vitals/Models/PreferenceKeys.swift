@@ -42,6 +42,7 @@ nonisolated enum PreferenceKeys {
     static let expandedProcessAccess = "expandedProcessAccess"
 
     // Menu Bar
+    static let menuBarOrder = "menuBarOrder"
     static let menuBarCPU = "menuBarCPU"
     static let menuBarRAM = "menuBarRAM"
     static let menuBarGPU = "menuBarGPU"
@@ -153,6 +154,7 @@ nonisolated enum PreferenceDefaults {
     static let ramRepeatIndicatorValues: Bool = true
 
     // Menu Bar
+    static let menuBarOrder: [String] = ["CPU", "RAM", "GPU", "ANE"]
     static let menuBarCPU: Bool = true
     static let menuBarRAM: Bool = true
     static let menuBarGPU: Bool = true

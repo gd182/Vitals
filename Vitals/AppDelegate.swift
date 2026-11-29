@@ -11,22 +11,6 @@ import Combine
 
 class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
-    var statusItemCPU: NSStatusItem? {
-        menuBarController.statusItem(for: .cpu)
-    }
-
-    var statusItemRAM: NSStatusItem? {
-        menuBarController.statusItem(for: .ram)
-    }
-
-    var statusItemGPU: NSStatusItem? {
-        menuBarController.statusItem(for: .gpu)
-    }
-
-    var statusItemANE: NSStatusItem? {
-        menuBarController.statusItem(for: .ane)
-    }
-
     var popoverCPU: NSPopover {
         menuBarController.popover(for: .cpu)
     }
@@ -71,7 +55,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         )
     }()
 
-    private lazy var menuBarController = MenuBarController(
+    private(set) lazy var menuBarController = MenuBarController(
         systemViewModel: vm,
         languageManager: langManager,
         updateChecker: updateChecker,

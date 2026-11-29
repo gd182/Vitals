@@ -21,7 +21,7 @@ xcrun swiftc -swift-version 6 -strict-concurrency=complete -target "$(uname -m)-
     Vitals/ViewModels/ANEPanelModel.swift "${objects[@]}" \
     -Xlinker -lc++ -framework IOKit -framework CoreFoundation -o "$ane_checks/swift-tests"
 "$ane_checks/swift-tests" Tests/Fixtures/ANEPower.json
-if strings "$ane_checks/Monitor.o" | rg -q 'libIOReport|IOReportCreateSubscription|powermetrics'; then
+if strings "$ane_checks/Monitor.o" | /usr/bin/grep -E 'libIOReport|IOReportCreateSubscription|powermetrics' > /dev/null; then
     echo "Unexpected acquisition dependency in minimal ANE reader" >&2
     exit 1
 fi

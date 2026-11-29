@@ -11,23 +11,46 @@ import Combine
 import SwiftUI
 
 @MainActor
-final class MenuBarController: NSObject, NSPopoverDelegate {
+final class MenuBarController: NSObject, NSPopoverDelegate, NSViewToolTipOwner {
     private let systemViewModel: SystemViewModel
     private let languageManager: LanguageManager
     private let updateChecker: UpdateChecker
     private let notificationCenter: NotificationCenter
 
+    private let observedPreferenceKeys = [
+        PreferenceKeys.menuBarOrder, PreferenceKeys.menuBarCPU, PreferenceKeys.menuBarRAM,
+        PreferenceKeys.menuBarGPU, PreferenceKeys.menuBarANE
+    ]
+    private var observesDefaults = false
     private var started = false
     private var lastAppliedPreferences: MenuBarPreferences? = nil
 
-    private var lifecycleObservers = Set<AnyCancellable>()
+    private(set) var statusItem: NSStatusItem?
+    private(set) var layout = MenuBarLayout(modules: [])
+    private var renderScheduled = false
+    private var renderedSegments: [DisplayedSegment] = []
 
+    private struct DisplayedSegment: Equatable {
+        let module: MenuBarModule
+        let percent: Int?
+    }
+
+    private var lifecycleObservers = Set<AnyCancellable>()
+    private var localEventMonitor: Any?
+    private var globalEventMonitor: Any?
+    private var requestedModule: MenuBarModule?
+    private var closingModules = Set<MenuBarModule>()
     @MainActor
     private final class ModuleState {
         let popover: NSPopover
 
-        var statusItem: NSStatusItem?
+        var percent: Int?
+        var image: NSImage?
+        var imagePercent: Int?
         var subscription: AnyCancellable?
+        var sizeGeneration: UInt = 0
+        var pendingSize: (generation: UInt, value: CGSize)?
+        var sizeUpdateScheduled = false
 
         let resizeAnimator: PopoverResizeAnimator?
         let initialSize: NSSize
@@ -48,12 +71,7 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
 
     private let modules: [MenuBarModule: ModuleState]
 
-    private let moduleOrder: [MenuBarModule] = [
-        .cpu,
-        .ram,
-        .gpu,
-        .ane
-    ]
+    private let moduleOrder = MenuBarModule.allCases
 
     init(
         systemViewModel: SystemViewModel,
@@ -105,8 +123,26 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         super.init()
     }
 
-    func statusItem(for module: MenuBarModule) -> NSStatusItem? {
-        return modules[module]?.statusItem
+    deinit {
+        if observesDefaults {
+            for key in observedPreferenceKeys {
+                UserDefaults.standard.removeObserver(self, forKeyPath: key)
+            }
+        }
+    }
+
+    override nonisolated func observeValue(forKeyPath keyPath: String?, of object: Any?,
+                                          change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+        guard let keyPath, observedPreferenceKeys.contains(keyPath) else {
+            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+            return
+        }
+        DispatchQueue.main.async { [weak self] in self?.updatePreferences() }
+    }
+
+    func segmentRect(for module: MenuBarModule) -> NSRect? {
+        guard let button = statusItem?.button else { return nil }
+        return layout.rect(for: module, in: button.bounds)
     }
 
     func popover(for module: MenuBarModule) -> NSPopover {
@@ -136,10 +172,15 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
             }
 
             state.popover.delegate = self
-            state.popover.behavior = .transient
+            state.popover.behavior = .applicationDefined
             state.popover.contentSize = state.initialSize
         }
 
+        // KVO also receives changes made by the external defaults utility.
+        for key in observedPreferenceKeys {
+            UserDefaults.standard.addObserver(self, forKeyPath: key, options: [], context: nil)
+        }
+        observesDefaults = true
         observePanelClosing()
         updatePreferences()
     }
@@ -155,188 +196,121 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
 
         lastAppliedPreferences = preferences
 
+        if statusItem == nil {
+            let item = NSStatusBar.system.statusItem(withLength: 0)
+            item.autosaveName = "Vitals.ModuleGroup"
+            item.button?.imagePosition = .imageOnly
+            item.button?.target = self
+            item.button?.action = #selector(statusItemClicked(_:))
+            statusItem = item
+        }
+
+        layout = MenuBarLayout(modules: preferences.enabledModules)
+        if let module = requestedModule, !layout.modules.contains(module) {
+            requestedModule = nil
+        }
+        statusItem?.length = layout.width
+        if let button = statusItem?.button {
+            button.removeAllToolTips()
+            for module in layout.modules {
+                if let rect = segmentRect(for: module) {
+                    button.addToolTip(rect, owner: self, userData: nil)
+                }
+            }
+        }
+
         for module in moduleOrder {
-            let isEnabled: Bool
-
+            guard let state = modules[module] else { continue }
+            if !layout.modules.contains(module) {
+                state.popover.close()
+                state.subscription?.cancel()
+                state.subscription = nil
+                continue
+            }
+            if state.popover.isShown, let rect = segmentRect(for: module) {
+                state.popover.positioningRect = rect
+            }
+            guard module != .ane, state.subscription == nil else { continue }
+            let metric: MenuBarMetric
             switch module {
-            case .cpu:
-                isEnabled = preferences.cpu
-            case .ram:
-                isEnabled = preferences.ram
-            case .gpu:
-                isEnabled = preferences.gpu
-            case .ane:
-                isEnabled = preferences.ane
+            case .cpu: metric = systemViewModel.menuBarMetrics.cpu
+            case .ram: metric = systemViewModel.menuBarMetrics.ram
+            case .gpu: metric = systemViewModel.menuBarMetrics.gpu
+            case .ane: continue
             }
+            state.subscription = metric.$value.removeDuplicates().sink { [weak self, weak state] percent in
+                state?.percent = percent
+                self?.scheduleRender()
+            }
+        }
+        scheduleRender()
+    }
 
-            updateStatusItem(
-                for: module,
-                isEnabled: isEnabled
-            )
+    private func scheduleRender() {
+        guard !renderScheduled else { return }
+        renderScheduled = true
+        // Metrics publish sequentially; compose their final values once on the next main-queue turn.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.renderScheduled = false
+            self.renderIfChanged()
         }
     }
 
-    private func updateStatusItem(
-        for module: MenuBarModule,
-        isEnabled: Bool
-    ) {
-        guard let state = modules[module] else {
-            preconditionFailure("Missing module state for \(module)")
-        }
-
-        if !isEnabled {
-            state.popover.close()
-
-            state.subscription?.cancel()
-            state.subscription = nil
-
-            if let statusItem = state.statusItem {
-                NSStatusBar.system.removeStatusItem(statusItem)
+    private func renderIfChanged() {
+        guard started, let button = statusItem?.button else { return }
+        let segments = layout.modules.map { DisplayedSegment(module: $0, percent: modules[$0]?.percent) }
+        guard segments != renderedSegments else { return }
+        renderedSegments = segments
+        let images = segments.compactMap { segment -> NSImage? in
+            guard let state = modules[segment.module] else { return nil }
+            if state.image == nil || state.imagePercent != segment.percent {
+                state.image = MenuBarImageRenderer.render(module: segment.module, percent: segment.percent)
+                state.imagePercent = segment.percent
             }
-
-            state.statusItem = nil
-            return
+            return state.image
         }
-
-        guard state.statusItem == nil else {
-            return
-        }
-
-        let statusItem = NSStatusBar.system.statusItem(
-            withLength: 36
-        )
-
-        guard let button = statusItem.button else {
-            NSStatusBar.system.removeStatusItem(statusItem)
-            return
-        }
-
-        button.toolTip = module.title
-        button.imagePosition = .imageOnly
-
-        button.target = self
-        button.action = #selector(statusItemClicked(_:))
-
-        if module == .ane {
-            button.title = module.title
-            button.imagePosition = .noImage
-            button.setAccessibilityLabel("Apple Neural Engine")
-
-            state.statusItem = statusItem
-            return
-        }
-
-        let metric: MenuBarMetric
-
-        switch module {
-        case .cpu:
-            metric = systemViewModel.menuBarMetrics.cpu
-        case .ram:
-            metric = systemViewModel.menuBarMetrics.ram
-        case .gpu:
-            metric = systemViewModel.menuBarMetrics.gpu
-        case .ane:
-            return
-        }
-
-        state.subscription = metric.$value.sink { [weak button] percent in
-            guard let button = button else {
-                return
-            }
-
-            button.image = MenuBarImageRenderer.render(
-                module: module,
-                percent: percent
-            )
-
-            let valueText = percent.map { "\($0)%" }
-                ?? NSLocalizedString("N/A", comment: "")
-
-            button.setAccessibilityLabel(
-                "\(module.title) \(valueText)"
-            )
-        }
-
-        state.statusItem = statusItem
+        button.image = MenuBarImageRenderer.compose(images)
+        button.setAccessibilityLabel(layout.modules.map { label(for: $0) }.joined(separator: ", "))
     }
 
-    @objc private func statusItemClicked(
-        _ sender: NSStatusBarButton
-    ) {
-        for (module, state) in modules {
-            if state.statusItem?.button === sender {
-                togglePopover(for: module)
-                break
-            }
+    private func label(for module: MenuBarModule) -> String {
+        if module == .ane { return "Apple Neural Engine" }
+        let value = modules[module]?.percent.map { "\($0)%" } ?? NSLocalizedString("N/A", comment: "")
+        return "\(module.title) \(value)"
+    }
+
+    func view(_ view: NSView, stringForToolTip tag: NSView.ToolTipTag,
+              point: NSPoint, userData: UnsafeMutableRawPointer?) -> String {
+        guard let module = layout.module(at: point, in: view.bounds) else { return "" }
+        return label(for: module)
+    }
+
+    @objc private func statusItemClicked(_ sender: NSStatusBarButton) {
+        let module: MenuBarModule?
+        if let event = NSApp.currentEvent,
+                event.type == .leftMouseUp || event.type == .leftMouseDown {
+            guard let window = sender.window else { return }
+
+            let point = sender.convert(
+                window.mouseLocationOutsideOfEventStream,
+                from: nil
+            )
+            module = layout.module(at: point, in: sender.bounds)
+        } else {
+            module = layout.modules.first
         }
+        if let module { togglePopover(for: module) }
     }
 
     func togglePopover(for module: MenuBarModule) {
-        guard let state = modules[module] else {
-            preconditionFailure("Missing module state for \(module)")
-        }
-
-        let popover = state.popover
-
-        if popover.isShown {
-            popover.performClose(nil)
-            return
-        }
-
-        closePopovers(except: module)
-
-        let content = panelContent(
-            for: module,
-            onSizeChange: sizeChangeHandler(for: module)
-        )
-
-        let controller = NSHostingController(
-            rootView: LocalizedRoot(langManager: languageManager) {
-                content
-            }
-        )
-
-        // The resize animator is the only owner of CPU/RAM popover size updates
-        controller.sizingOptions = state.sizingOptions
-        popover.contentViewController = controller
-
-        if let button = state.statusItem?.button {
-            systemViewModel.setPopoverVisible(
-                true,
-                module: module
-            )
-
-            popover.show(
-                relativeTo: button.bounds,
-                of: button,
-                preferredEdge: .minY
-            )
-
-            if let window = popover.contentViewController?.view.window {
-                window.level = .statusBar
-
-                window.collectionBehavior = [
-                    .canJoinAllSpaces,
-                    .fullScreenAuxiliary
-                ]
-            }
-        }
+        requestedModule = requestedModule == module ? nil : module
+        applyPopoverRequest()
     }
 
-    func closePopovers(
-        except excludedModule: MenuBarModule? = nil
-    ) {
-        for module in moduleOrder {
-            guard module != excludedModule else {
-                continue
-            }
-
-            let popover = popover(for: module)
-
-            if popover.isShown {
-                popover.close()
-            }
-        }
+    func closePopovers() {
+        requestedModule = nil
+        applyPopoverRequest()
     }
 
     private func sizeChangeHandler(
@@ -346,16 +320,53 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
             preconditionFailure("Missing module state for \(module)")
         }
 
-        if let animator = state.resizeAnimator {
-            return { [weak animator] size in
-                animator?.resize(to: size)
-            }
+        let generation = state.sizeGeneration
+        return { [weak self, weak state] size in
+            guard let self, let state else { return }
+
+            self.scheduleSizeUpdate(size, for: state, generation: generation)
         }
+    }
 
-        let popover = state.popover
+    private func scheduleSizeUpdate(
+        _ size: CGSize,
+        for state: ModuleState,
+        generation: UInt
+    ) {
+        guard generation == state.sizeGeneration,
+            size.width.isFinite,
+            size.height.isFinite,
+            size.width > 0,
+            size.height > 0 else {
+            return
+        }
+        state.pendingSize = (generation: generation, value: size)
 
-        return { [weak popover] size in
-            popover?.contentSize = size
+        guard !state.sizeUpdateScheduled else {
+            return
+        }
+        state.sizeUpdateScheduled = true
+
+        DispatchQueue.main.async { [weak state] in
+            guard let state = state else {
+                return
+            }
+            state.sizeUpdateScheduled = false
+            guard let request = state.pendingSize else {
+                return
+            }
+
+            state.pendingSize = nil
+            guard request.generation == state.sizeGeneration,
+                state.popover.isShown else {
+                return
+            }
+
+            if let animator = state.resizeAnimator {
+                animator.resize(to: request.value)
+            } else if state.popover.contentSize != request.value {
+                state.popover.contentSize = request.value
+            }
         }
     }
 
@@ -398,6 +409,17 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
             return
         }
 
+        if let state = modules[module] {
+            state.sizeGeneration &+= 1
+            state.pendingSize = nil
+        }
+
+        closingModules.insert(module)
+
+        if requestedModule == module {
+            requestedModule = nil
+        }
+
         if module == .ane {
             systemViewModel.setPopoverVisible(
                 false,
@@ -418,14 +440,15 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
             false,
             module: module
         )
+        closingModules.remove(module)
 
         // Tear down after AppKit finishes handling the close notification
-        DispatchQueue.main.async { [weak popover] in
-            guard let popover, !popover.isShown else {
-                return
+        DispatchQueue.main.async { [weak self, weak popover] in
+            if let popover, !popover.isShown {
+                popover.contentViewController = nil
             }
 
-            popover.contentViewController = nil
+            self?.applyPopoverRequest()
         }
     }
 
@@ -469,34 +492,28 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
                 let window = notification.object as? NSWindow else {
                 return
             }
-
-            // Popover windows can also be titled; identify them by ownership
-            var currentWindow: NSWindow? = window
-
-            while let candidate = currentWindow {
-                let isPopoverWindow = self.modules.values.contains {
-                    $0.popover.isShown &&
-                    $0.popover.contentViewController?.view.window === candidate
-                }
-
-                if isPopoverWindow {
-                    return
-                }
-
-                currentWindow = candidate.parent
+            // Ignore popover windows
+            if self.isPopoverWindow(window) {
+                return
             }
 
             guard window.styleMask.contains(.titled),
                 !(window is NSPanel) else {
                 return
             }
-
             self.closePopovers()
         }
         .store(in: &lifecycleObservers)
     }
 
     func shutdown() {
+        stopEventMonitoring()
+        if observesDefaults {
+            for key in observedPreferenceKeys {
+                UserDefaults.standard.removeObserver(self, forKeyPath: key)
+            }
+            observesDefaults = false
+        }
         for state in modules.values {
             state.resizeAnimator?.cancel()
         }
@@ -504,5 +521,189 @@ final class MenuBarController: NSObject, NSPopoverDelegate {
         if popover(for: .ane).isShown {
             systemViewModel.ane.stop()
         }
+    }
+
+    private func showPopover(for module: MenuBarModule) {
+        guard let state = modules[module] else {
+            preconditionFailure("Missing module state for \(module)")
+        }
+
+        state.sizeGeneration &+= 1
+
+        let popover = state.popover
+        let content = panelContent(
+            for: module,
+            onSizeChange: sizeChangeHandler(for: module)
+        )
+
+        let controller = NSHostingController(
+            rootView: LocalizedRoot(langManager: languageManager) {
+                content
+            }
+        )
+
+        // The resize animator is the only owner of CPU/RAM popover size updates
+        controller.sizingOptions = state.sizingOptions
+        popover.contentViewController = controller
+
+        if let button = statusItem?.button, let rect = segmentRect(for: module) {
+            startEventMonitoring()
+            systemViewModel.setPopoverVisible(
+                true,
+                module: module
+            )
+
+            popover.show(
+                relativeTo: rect,
+                of: button,
+                preferredEdge: .minY
+            )
+
+            if let window = popover.contentViewController?.view.window {
+                window.level = .statusBar
+
+                window.collectionBehavior = [
+                    .canJoinAllSpaces,
+                    .fullScreenAuxiliary
+                ]
+
+                window.makeKey()
+            }
+        }
+    }
+
+    private func applyPopoverRequest() {
+        guard closingModules.isEmpty else { return }
+
+        let modulesToClose = moduleOrder.filter {
+            $0 != requestedModule && popover(for: $0).isShown
+        }
+
+        if !modulesToClose.isEmpty {
+            closingModules.formUnion(modulesToClose)
+            for module in modulesToClose {
+                let popover = popover(for: module)
+                let previousAnimates = popover.animates
+
+                if requestedModule != nil {
+                    popover.animates = false
+                }
+
+                popover.close()
+                popover.animates = previousAnimates
+            }
+            return
+        }
+
+        guard let module = requestedModule else {
+            stopEventMonitoring()
+            return
+        }
+
+        guard !popover(for: module).isShown else { return }
+
+        showPopover(for: module)
+    }
+
+    private func startEventMonitoring() {
+        if localEventMonitor == nil {
+            localEventMonitor = NSEvent.addLocalMonitorForEvents(
+                matching: [.leftMouseDown, .rightMouseDown, .keyDown]
+            ) { [weak self] event in
+                let shouldConsume = MainActor.assumeIsolated {
+                    guard let self else { return false }
+                    return self.handleLocalEvent(event) == nil
+                }
+
+                return shouldConsume ? nil : event
+            }
+        }
+
+        if globalEventMonitor == nil {
+            globalEventMonitor = NSEvent.addGlobalMonitorForEvents(
+                matching: [.leftMouseDown, .rightMouseDown]
+            ) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+
+                    if !self.isPointInsideStatusItem(NSEvent.mouseLocation) {
+                        self.closePopovers()
+                    }
+                }
+            }
+        }
+    }
+
+    private func stopEventMonitoring() {
+        if let localEventMonitor {
+            NSEvent.removeMonitor(localEventMonitor)
+            self.localEventMonitor = nil
+        }
+        if let globalEventMonitor {
+            NSEvent.removeMonitor(globalEventMonitor)
+            self.globalEventMonitor = nil
+        }
+    }
+
+    private func isPopoverWindow(_ window: NSWindow) -> Bool {
+        var ancestor: NSWindow? = window
+
+        while let current = ancestor {
+            if modules.values.contains(where: {
+                $0.popover.contentViewController?.view.window === current
+            }) {
+                return true
+            }
+
+            ancestor = current.parent
+        }
+
+        return false
+    }
+
+    private func handleLocalEvent(_ event: NSEvent) -> NSEvent? {
+        if event.type == .keyDown {
+            guard event.keyCode == 53 else { return event }
+
+            guard let window = event.window else { return event }
+
+            if modules.values.contains(where: {
+                $0.popover.contentViewController?.view.window === window
+            }) {
+                closePopovers()
+                return nil
+            }
+
+            return event
+        }
+
+        if isPointInsideStatusItem(NSEvent.mouseLocation) {
+            return event
+        }
+
+        if let window = event.window {
+            if isPopoverWindow(window) {
+                return event
+            }
+
+            if window is NSPanel {
+                return event
+            }
+        }
+
+        closePopovers()
+        return event
+    }
+
+    private func isPointInsideStatusItem(_ point: NSPoint) -> Bool {
+        guard let button = statusItem?.button,
+            let window = button.window else {
+            return false
+        }
+
+        let rectInWindow = button.convert(button.bounds, to: nil)
+        let rectOnScreen = window.convertToScreen(rectInWindow)
+
+        return rectOnScreen.contains(point)
     }
 }

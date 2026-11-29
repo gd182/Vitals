@@ -89,6 +89,7 @@ struct SettingsPreferencesTests {
         assert(layout.order == ["b", "a", "d"] && !layout.isVisible(id: "b"))
         layout.reset(ids: ["a", "b", "d"])
         assert(layout.order == ["a", "b", "d"] && layout.isVisible(id: "b"))
+        testMenuBarOrderAndHitTesting()
         testRAMIndicatorStyle()
         testIndependentIndicatorStyles()
         testRAMDetailRepetition()
@@ -96,6 +97,55 @@ struct SettingsPreferencesTests {
         testChartColorModes()
         testProcessRows()
         print("Menu-bar preferences and accessibility fallback checks passed")
+    }
+
+    @MainActor private static func testMenuBarOrderAndHitTesting() {
+        let suite = "VitalsMenuBarOrderTests.\(UUID())"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let original: [MenuBarModule] = [.cpu, .ram, .gpu, .ane]
+        assert(MenuBarPreferences(defaults: defaults).order == original)
+        let cases: [(Any, [MenuBarModule])] = [
+            (["GPU", "CPU", "RAM", "ANE"], [.gpu, .cpu, .ram, .ane]),
+            (["future", "gpu", "", 7, "RAM"], [.ram, .cpu, .gpu, .ane]),
+            (["ANE", "ANE", "CPU", "CPU"], [.ane, .cpu, .ram, .gpu]),
+            (["GPU"], [.gpu, .cpu, .ram, .ane]),
+            ([], original), ("GPU", original), (42, original)
+        ]
+        for (stored, expected) in cases {
+            defaults.set(stored, forKey: "menuBarOrder")
+            assert(MenuBarPreferences(defaults: defaults).order == expected)
+            assert(MenuBarPreferences(defaults: UserDefaults(suiteName: suite)!).order == expected)
+        }
+        defaults.set(["ANE", "GPU", "RAM", "CPU"], forKey: "menuBarOrder")
+        defaults.set(false, forKey: "menuBarRAM")
+        defaults.set(true, forKey: "menuBarANE")
+        assert(MenuBarPreferences(defaults: defaults).enabledModules == [.ane, .gpu, .cpu])
+        defaults.set(false, forKey: "menuBarCPU")
+        defaults.set(false, forKey: "menuBarGPU")
+        defaults.set(false, forKey: "menuBarANE")
+        assert(MenuBarPreferences(defaults: defaults).enabledModules == [.cpu])
+        for order in [original, [.gpu, .cpu], [.ane], []] {
+            let layout = MenuBarLayout(modules: order)
+            let bounds = CGRect(x: 7, y: 4, width: layout.width, height: 22)
+            assert(layout.width == CGFloat(order.count) * 36)
+            for (index, module) in order.enumerated() {
+                let rect = layout.rect(for: module, in: bounds)!
+                assert(rect == CGRect(x: 7 + CGFloat(index) * 36, y: 4, width: 36, height: 22))
+                for x in [rect.minX, rect.midX, rect.maxX - 0.001] {
+                    assert(layout.module(at: CGPoint(x: x, y: 15), in: bounds) == module)
+                }
+            }
+            for point in [CGPoint(x: 6.9, y: 15), CGPoint(x: bounds.maxX, y: 15),
+                          CGPoint(x: 7, y: 3.9), CGPoint(x: 7, y: bounds.maxY),
+                          CGPoint(x: CGFloat.nan, y: 15), CGPoint(x: CGFloat.infinity, y: 15)] {
+                assert(layout.module(at: point, in: bounds) == nil)
+            }
+            for module in original where !order.contains(module) {
+                assert(layout.rect(for: module, in: bounds) == nil)
+            }
+        }
+        print("Menu-bar order normalization, persistence, enabled filtering and segment hit testing passed")
     }
 
     @MainActor private static func testIndicatorColorMode() {

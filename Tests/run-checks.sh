@@ -128,6 +128,7 @@ xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache"
 
 xcrun swiftc -swift-version 5 -Onone -module-cache-path "$check_dir/swift-cache" \
     Vitals/Models/PreferenceKeys.swift \
+    Vitals/Models/MenuBarModule.swift \
     Tests/SettingsPreferencesTests.swift Vitals/Models/MenuBarPreferences.swift Vitals/Models/DashboardConfig.swift \
     Vitals/Models/IndicatorStyle.swift Vitals/Models/ProcessListLayout.swift \
     Vitals/Models/UsageColorMode.swift Vitals/Models/UsageColorPreferences.swift Vitals/Models/IndicatorMetric.swift \

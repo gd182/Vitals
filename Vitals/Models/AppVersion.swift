@@ -5,40 +5,82 @@
 //  Created by gd182 on 10/15/26.
 //
 
+nonisolated enum PrereleaseStage: Int, Comparable, Sendable {
+    case alpha = 0
+    case beta = 1
+    case rc = 2
+
+    init?(_ text: Substring) {
+        switch text {
+        case "a", "alpha":
+            self = .alpha
+
+        case "b", "beta":
+            self = .beta
+
+        case "rc":
+            self = .rc
+
+        default:
+            return nil
+        }
+    }
+
+    static func < (
+        lhs: PrereleaseStage,
+        rhs: PrereleaseStage
+    ) -> Bool {
+        lhs.rawValue < rhs.rawValue
+    }
+}
+
+nonisolated struct Prerelease: Sendable, Equatable {
+    let stage: PrereleaseStage
+    let number: Int
+}
+
 nonisolated struct AppVersion: Comparable, Sendable {
     let major: Int
     let minor: Int
     let patch: Int
+    let prerelease: Prerelease?
 
     init?(_ text: String) {
-        let version = text.hasPrefix("v")
-            ? String(text.dropFirst())
-            : text
+        let pattern = #/v?([0-9]+)\.([0-9]+)\.([0-9]+)(?:(?:-(alpha|beta|rc)\.|(a|b|rc))([0-9]+))?/#
 
-        let components = version.split(
-            separator: ".",
-            omittingEmptySubsequences: false
-        )
-
-        guard components.count == 3 else {
+        guard let match = text.wholeMatch(of: pattern),
+              let major = Int(match.1),
+              let minor = Int(match.2),
+              let patch = Int(match.3) else {
             return nil
         }
 
-        var numbers: [Int] = []
+        self.major = major
+        self.minor = minor
+        self.patch = patch
 
-        for component in components {
-            guard !component.isEmpty,
-                  component.utf8.allSatisfy({ $0 >= 48 && $0 <= 57 }),
-                  let number = Int(component) else {
+        if let numberText = match.6 {
+            guard let stageText = match.4 ?? match.5,
+                  let stage = PrereleaseStage(stageText),
+                  let number = Int(numberText) else {
                 return nil
             }
 
-            numbers.append(number)
+            self.prerelease = Prerelease(
+                stage: stage,
+                number: number
+            )
+        } else {
+            self.prerelease = nil
         }
+    }
 
-        major = numbers[0]
-        minor = numbers[1]
-        patch = numbers[2]
+    var isPrerelease: Bool {
+        prerelease != nil
+    }
+
+    var isStable: Bool {
+        prerelease == nil
     }
 
     static func < (lhs: AppVersion, rhs: AppVersion) -> Bool {
@@ -50,6 +92,22 @@ nonisolated struct AppVersion: Comparable, Sendable {
             return lhs.minor < rhs.minor
         }
 
-        return lhs.patch < rhs.patch
+        if lhs.patch != rhs.patch {
+            return lhs.patch < rhs.patch
+        }
+
+        switch (lhs.prerelease, rhs.prerelease) {
+        case (.some, nil):
+            return true
+
+        case let (.some(left), .some(right)):
+            if left.stage != right.stage {
+                return left.stage < right.stage
+            }
+            return left.number < right.number
+
+        default:
+            return false
+        }
     }
 }

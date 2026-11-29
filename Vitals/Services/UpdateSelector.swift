@@ -17,21 +17,28 @@ nonisolated enum UpdateSelector {
         var highestVersion = currentVersion
 
         for release in releases {
-            if (release.isDraft == true) {
+            guard !release.isDraft else {
                 continue
             }
-            if (release.isPrerelease && !includePrereleases) {
-                continue
-            }
+
             guard let version = AppVersion(release.tagName) else {
                 continue
             }
+
+            let isPrerelease = release.isPrerelease || version.isPrerelease
+
+            if isPrerelease && !includePrereleases {
+                continue
+            }
+
             guard version > highestVersion else {
                 continue
             }
+
             selectedRelease = release
             highestVersion = version
         }
+
         return selectedRelease
     }
 }

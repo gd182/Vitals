@@ -149,6 +149,50 @@ struct SkipAvailableReleaseTests {
         #expect(skipped == newest.tagName)
     }
 
+    @Test
+    func skippingABetaDoesNotHideTheStableReleaseWithTheSameCore() async throws {
+        for (betaTag, equivalentTag) in [("v0.3.0b1", "v0.3.0-beta.1"),
+                                         ("v0.3.0-beta.1", "v0.3.0b1")] {
+            let beta = GitHubRelease(tagName: betaTag, name: "Beta", htmlUrl: release.htmlUrl,
+                body: "Beta changes", isPrerelease: true, isDraft: false)
+            let equivalent = GitHubRelease(tagName: equivalentTag, name: "Same beta", htmlUrl: release.htmlUrl,
+                body: "Equivalent beta changes", isPrerelease: true, isDraft: false)
+            let stable = GitHubRelease(tagName: "v0.3.0", name: "Stable", htmlUrl: release.htmlUrl,
+                body: "Stable changes", isPrerelease: false, isDraft: false)
+            var candidates = [beta]
+            var cached: GitHubRelease?
+            var skipped: [String?] = []
+            let checker = UpdateChecker(currentVersion: "0.2.0b1", fetchReleases: { candidates },
+                recordAvailableRelease: { cached = $0 }, recordSkippedVersion: { skipped.append($0) })
+            await checker.checkForUpdates(includePrereleases: true)
+            let offered = try #require(checker.availableRelease)
+            #expect(offered.tagName == betaTag)
+            checker.skipAvailableRelease()
+            #expect(checker.availableRelease == nil)
+            #expect(skipped.count == 1 && skipped[0] == betaTag)
+
+            candidates = [equivalent]
+            await checker.checkForUpdates(includePrereleases: true, mode: .automatic)
+            #expect(checker.availableRelease == nil, "Equivalent suffix spellings must honor the same skip")
+            #expect(cached?.tagName == equivalentTag)
+
+            candidates = [equivalent, stable]
+            await checker.checkForUpdates(includePrereleases: true, mode: .automatic)
+            #expect(checker.availableRelease?.tagName == stable.tagName)
+            #expect(cached?.body == stable.body)
+            #expect(skipped.count == 1 && skipped[0] == betaTag)
+            guard case .updateAvailable(let candidate) = checker.state else {
+                Issue.record("A skipped beta must not hide the final release with the same core")
+                continue
+            }
+            #expect(candidate.tagName == stable.tagName)
+
+            let restored = UpdateChecker(currentVersion: "0.2.0b1", fetchReleases: { [] },
+                cachedRelease: stable, includePrereleases: true, skippedVersion: betaTag)
+            #expect(restored.availableRelease?.tagName == stable.tagName)
+        }
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func inFlightChecksCannotBeSkippedOrResetByTheSkipAction() async {
         let release = release
